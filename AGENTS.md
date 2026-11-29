@@ -41,8 +41,15 @@ components and animations of the source template `Maktaba – The Digital Librar
 ## Notes
 - API tests hit a real PostgreSQL database (`TEST_DATABASE_URL`, e.g. `maktaba_test`); no mocks.
 - `apps/api/tests/setup.ts` seeds/uses the test DB; `vitest.config.ts` loads it.
-- The template (`Maktaba – The Digital Library (1).html`) has **no load/entrance animation**: its only
-  keyframes are `bump` and `pop` (both interaction-driven), plus CSS transitions and JS "fly" moves.
-  Both keyframes and every transition are already ported into `packages/ui-tokens/src/styles.css`.
-  If the shelf looks empty on first paint, that is the API not having responded yet (the template had
+- The original template (`Maktaba – The Digital Library (1).html`) has **no load/entrance
+  animation**: its only keyframes are `bump` and `pop` (both interaction-driven), plus CSS transitions
+  and JS "fly" moves. Both keyframes and every transition are ported into
+  `packages/ui-tokens/src/styles.css`.
+- Template `(4)` adds the missing load animation: a Three.js + GSAP intro overlay (`#intro`, `#cv3`,
+  `#sk`) where pages swirl into a book, the room lights up and the child sleeps/wakes. It runs for
+  ~13.6 s or until "Skip", then fades out. Ported to `apps/web/src/components/IntroAnimation.tsx` and
+  `apps/web/src/lib/introScene.ts`; the child/hand cut-outs are in `apps/web/src/assets/intro/`.
+  It only mounts on the initial `/` load, honours `prefers-reduced-motion`, is skipped in Vitest, and
+  must not call `renderer.forceContextLoss()` (StrictMode remounts on the same canvas).
+- If the shelf looks empty on first paint, that is the API not having responded yet (the template had
   books hard-coded); it is not a missing animation import.

@@ -5,6 +5,7 @@ import { Footer } from './components/Footer';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutOverlay } from './components/CheckoutOverlay';
+import { IntroAnimation } from './components/IntroAnimation';
 import { HomePage } from './pages/HomePage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AdminPage } from './pages/AdminPage';
@@ -20,12 +21,14 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
 function Shell() {
   const cartButtonRef = useRef<HTMLButtonElement>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [initialHome] = useState(() => window.location.pathname === '/');
   const toggleCart = useUi((s) => s.toggleCart);
 
   useThemeEffect();
 
   return (
     <>
+      {initialHome && <IntroAnimation />}
       <Header cartButtonRef={cartButtonRef} />
       <main>
         <Routes>

@@ -374,6 +374,29 @@ footer small {
   display: flex;
 }
 
+/* ---------- intro ---------- */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--bg2);
+  transition: opacity 0.9s, background 1.2s;
+}
+#intro canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#sk {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  inset-inline-end: 14px;
+  color: #2b2118;
+  border-color: #2b211855;
+}
+
 /* ---------- 3D reader ---------- */
 .bw {
   perspective: 2000px;
