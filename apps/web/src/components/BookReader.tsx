@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { ChevronLeft, ChevronRight, ShoppingBag, X } from 'lucide-react';
 import { formatMoney, type BookDetail, type BookPage } from '@maktaba/shared';
 import { useI18n } from '../lib/i18n';
 import { useCart } from '../lib/store';
+import { EASE_OUT } from '../lib/motion';
 
 interface Props {
   book: BookDetail;
@@ -122,8 +125,24 @@ export function BookReader({ book, onClose }: Props) {
   };
 
   return (
-    <div className="ov on" id="vw" role="dialog" aria-modal="true" aria-label={book.title}>
-      <div className="bw">
+    <motion.div
+      className="ov on"
+      id="vw"
+      role="dialog"
+      aria-modal="true"
+      aria-label={book.title}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.24, ease: EASE_OUT }}
+    >
+      <motion.div
+        className="bw"
+        initial={{ opacity: 0, y: 26, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 18, scale: 0.96 }}
+        transition={{ duration: 0.45, ease: EASE_OUT }}
+      >
         <div
           className={`book${n > 0 && n < total ? ' open' : ''}${n === total ? ' end' : ''}`}
           id="book"
@@ -144,25 +163,30 @@ export function BookReader({ book, onClose }: Props) {
             </div>
           ))}
         </div>
-      </div>
+      </motion.div>
 
       <div className="bar" id="bar">
-        <button className="ghost" onClick={() => go(-1)} aria-label={t('back')}>
-          ‹
+        <button className="icon-btn" onClick={() => go(-1)} aria-label={t('back')}>
+          <ChevronLeft size={18} aria-hidden="true" />
         </button>
         <b>
           {book.title} · {formatMoney(book.finalPriceMillimes)}
         </b>
-        <button className="ghost" onClick={() => go(1)} aria-label={t('next')}>
-          ›
+        <span className="page-count" dir="ltr" aria-live="polite">
+          {n} / {total}
+        </span>
+        <button className="icon-btn" onClick={() => go(1)} aria-label={t('next')}>
+          <ChevronRight size={18} aria-hidden="true" />
         </button>
         <button className="btn" onClick={() => add(book)}>
+          <ShoppingBag size={15} aria-hidden="true" />
           {t('add')}
         </button>
         <button className="ghost" onClick={onClose}>
+          <X size={15} aria-hidden="true" />
           {t('cl')}
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 }

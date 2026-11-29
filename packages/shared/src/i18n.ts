@@ -56,6 +56,7 @@ export interface Messages {
   password: string;
   admin: string;
   orders: string;
+  order: string;
   bookTitle: string;
   bookLevel: string;
   bookPrice: string;
@@ -65,6 +66,59 @@ export interface Messages {
   delete: string;
   edit: string;
   create: string;
+  theme: string;
+  language: string;
+  search: string;
+  clear: string;
+  results: string;
+  books: string;
+  revenue: string;
+  stock: string;
+  inStock: string;
+  lowStock: string;
+  allStocked: string;
+  outOfStock: string;
+  status: string;
+  actions: string;
+  confirmDelete: string;
+  confirmDeleteBody: string;
+  saved: string;
+  created: string;
+  updated: string;
+  deleted: string;
+  addedToCart: string;
+  dashboard: string;
+  overview: string;
+  backToStore: string;
+  signInSubtitle: string;
+  showPassword: string;
+  hidePassword: string;
+  recentOrders: string;
+  noOrders: string;
+  searchOrders: string;
+  allStatuses: string;
+  quickView: string;
+  added: string;
+  items: string;
+  item: string;
+  avgPrice: string;
+  statBooks: string;
+  statOrders: string;
+  statRevenue: string;
+  statFeatured: string;
+  newBook: string;
+  editBook: string;
+  customer: string;
+  date: string;
+  scrollTop: string;
+  menu: string;
+  levels: string;
+  freeDelivery: string;
+  skipContent: string;
+  pending: string;
+  confirmed: string;
+  shipped: string;
+  cancelled: string;
 }
 
 const en: Messages = {
@@ -119,6 +173,7 @@ const en: Messages = {
   password: 'Password',
   admin: 'Admin',
   orders: 'Orders',
+  order: 'order',
   bookTitle: 'Title',
   bookLevel: 'Level',
   bookPrice: 'Price',
@@ -128,6 +183,59 @@ const en: Messages = {
   delete: 'Delete',
   edit: 'Edit',
   create: 'Create',
+  theme: 'Theme',
+  language: 'Language',
+  search: 'Search',
+  clear: 'Clear',
+  results: 'results',
+  books: 'books',
+  revenue: 'Revenue',
+  stock: 'Stock',
+  inStock: 'In stock',
+  lowStock: 'Low stock',
+  allStocked: 'All books are well stocked.',
+  outOfStock: 'Out of stock',
+  status: 'Status',
+  actions: 'Actions',
+  confirmDelete: 'Delete this book?',
+  confirmDeleteBody: 'This removes it from the catalogue and cannot be undone.',
+  saved: 'Changes saved',
+  created: 'Book created',
+  updated: 'Book updated',
+  deleted: 'Book deleted',
+  addedToCart: 'Added to cart',
+  dashboard: 'Dashboard',
+  overview: 'Overview',
+  backToStore: 'Back to store',
+  signInSubtitle: 'Sign in to manage the catalogue and orders.',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
+  recentOrders: 'Recent orders',
+  noOrders: 'No orders yet.',
+  searchOrders: 'Search orders…',
+  allStatuses: 'All statuses',
+  quickView: 'Quick view',
+  added: 'Added',
+  items: 'items',
+  item: 'item',
+  avgPrice: 'Avg. price',
+  statBooks: 'Catalogue',
+  statOrders: 'Orders',
+  statRevenue: 'Revenue',
+  statFeatured: 'Featured',
+  newBook: 'New book',
+  editBook: 'Edit book',
+  customer: 'Customer',
+  date: 'Date',
+  scrollTop: 'Back to top',
+  menu: 'Menu',
+  levels: 'levels',
+  freeDelivery: 'Free delivery',
+  skipContent: 'Skip to content',
+  pending: 'Pending',
+  confirmed: 'Confirmed',
+  shipped: 'Shipped',
+  cancelled: 'Cancelled',
 };
 
 const fr: Messages = {
@@ -182,6 +290,7 @@ const fr: Messages = {
   password: 'Mot de passe',
   admin: 'Administration',
   orders: 'Commandes',
+  order: 'commande',
   bookTitle: 'Titre',
   bookLevel: 'Niveau',
   bookPrice: 'Prix',
@@ -191,6 +300,59 @@ const fr: Messages = {
   delete: 'Supprimer',
   edit: 'Modifier',
   create: 'Créer',
+  theme: 'Thème',
+  language: 'Langue',
+  search: 'Rechercher',
+  clear: 'Effacer',
+  results: 'résultats',
+  books: 'livres',
+  revenue: 'Chiffre d’affaires',
+  stock: 'Stock',
+  inStock: 'En stock',
+  lowStock: 'Stock faible',
+  allStocked: 'Tous les livres sont bien approvisionnés.',
+  outOfStock: 'Épuisé',
+  status: 'Statut',
+  actions: 'Actions',
+  confirmDelete: 'Supprimer ce livre ?',
+  confirmDeleteBody: 'Il sera retiré du catalogue. Cette action est irréversible.',
+  saved: 'Modifications enregistrées',
+  created: 'Livre créé',
+  updated: 'Livre mis à jour',
+  deleted: 'Livre supprimé',
+  addedToCart: 'Ajouté au panier',
+  dashboard: 'Tableau de bord',
+  overview: 'Vue d’ensemble',
+  backToStore: 'Retour à la boutique',
+  signInSubtitle: 'Connectez-vous pour gérer le catalogue et les commandes.',
+  showPassword: 'Afficher le mot de passe',
+  hidePassword: 'Masquer le mot de passe',
+  recentOrders: 'Commandes récentes',
+  noOrders: 'Aucune commande pour le moment.',
+  searchOrders: 'Rechercher une commande…',
+  allStatuses: 'Tous les statuts',
+  quickView: 'Aperçu',
+  added: 'Ajouté',
+  items: 'articles',
+  item: 'article',
+  avgPrice: 'Prix moyen',
+  statBooks: 'Catalogue',
+  statOrders: 'Commandes',
+  statRevenue: 'Chiffre d’affaires',
+  statFeatured: 'En vedette',
+  newBook: 'Nouveau livre',
+  editBook: 'Modifier le livre',
+  customer: 'Client',
+  date: 'Date',
+  scrollTop: 'Haut de page',
+  menu: 'Menu',
+  levels: 'niveaux',
+  freeDelivery: 'Livraison offerte',
+  skipContent: 'Aller au contenu',
+  pending: 'En attente',
+  confirmed: 'Confirmée',
+  shipped: 'Expédiée',
+  cancelled: 'Annulée',
 };
 
 const ar: Messages = {
@@ -245,6 +407,7 @@ const ar: Messages = {
   password: 'كلمة المرور',
   admin: 'الإدارة',
   orders: 'الطلبات',
+  order: 'طلب',
   bookTitle: 'العنوان',
   bookLevel: 'المستوى',
   bookPrice: 'السعر',
@@ -254,6 +417,59 @@ const ar: Messages = {
   delete: 'حذف',
   edit: 'تعديل',
   create: 'إنشاء',
+  theme: 'المظهر',
+  language: 'اللغة',
+  search: 'بحث',
+  clear: 'مسح',
+  results: 'نتيجة',
+  books: 'كتب',
+  revenue: 'الإيرادات',
+  stock: 'المخزون',
+  inStock: 'متوفر',
+  lowStock: 'مخزون منخفض',
+  allStocked: 'كل الكتب متوفرة بكميات كافية.',
+  outOfStock: 'غير متوفر',
+  status: 'الحالة',
+  actions: 'الإجراءات',
+  confirmDelete: 'هل تريد حذف هذا الكتاب؟',
+  confirmDeleteBody: 'سيُحذف من الكتالوج ولا يمكن التراجع عن ذلك.',
+  saved: 'تم حفظ التغييرات',
+  created: 'تم إنشاء الكتاب',
+  updated: 'تم تحديث الكتاب',
+  deleted: 'تم حذف الكتاب',
+  addedToCart: 'أُضيف إلى السلة',
+  dashboard: 'لوحة التحكم',
+  overview: 'نظرة عامة',
+  backToStore: 'العودة إلى المتجر',
+  signInSubtitle: 'سجّل الدخول لإدارة الكتالوج والطلبات.',
+  showPassword: 'إظهار كلمة المرور',
+  hidePassword: 'إخفاء كلمة المرور',
+  recentOrders: 'أحدث الطلبات',
+  noOrders: 'لا توجد طلبات بعد.',
+  searchOrders: 'ابحث في الطلبات…',
+  allStatuses: 'كل الحالات',
+  quickView: 'عرض سريع',
+  added: 'تمت الإضافة',
+  items: 'عناصر',
+  item: 'عنصر',
+  avgPrice: 'متوسط السعر',
+  statBooks: 'الكتالوج',
+  statOrders: 'الطلبات',
+  statRevenue: 'الإيرادات',
+  statFeatured: 'المميّزة',
+  newBook: 'كتاب جديد',
+  editBook: 'تعديل الكتاب',
+  customer: 'العميل',
+  date: 'التاريخ',
+  scrollTop: 'إلى الأعلى',
+  menu: 'القائمة',
+  levels: 'مستويات',
+  freeDelivery: 'توصيل مجاني',
+  skipContent: 'تجاوز إلى المحتوى',
+  pending: 'قيد الانتظار',
+  confirmed: 'مؤكّد',
+  shipped: 'تم الشحن',
+  cancelled: 'ملغى',
 };
 
 export const MESSAGES: Record<Locale, Messages> = { en, fr, ar };

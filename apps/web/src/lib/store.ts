@@ -69,6 +69,30 @@ export const cartCount = (lines: CartLine[]) => lines.reduce((sum, l) => sum + l
 export const cartSubtotal = (lines: CartLine[]) =>
   lines.reduce((sum, l) => sum + l.qty * l.unitPriceMillimes, 0);
 
+export type ToastTone = 'default' | 'success' | 'error';
+
+export interface Toast {
+  id: number;
+  message: string;
+  tone: ToastTone;
+}
+
+interface ToastState {
+  toasts: Toast[];
+  push: (message: string, tone?: ToastTone) => void;
+  dismiss: (id: number) => void;
+}
+
+let toastSeq = 0;
+
+/** Transient feedback for cart and admin actions. */
+export const useToasts = create<ToastState>((set) => ({
+  toasts: [],
+  push: (message, tone = 'default') =>
+    set((state) => ({ toasts: [...state.toasts.slice(-2), { id: ++toastSeq, message, tone }] })),
+  dismiss: (id) => set((state) => ({ toasts: state.toasts.filter((toast) => toast.id !== id) })),
+}));
+
 interface UiState {
   locale: Locale;
   theme: 'light' | 'dark' | 'system';
