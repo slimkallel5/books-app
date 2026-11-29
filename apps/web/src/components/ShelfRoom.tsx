@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatMoney, type Book } from '@maktaba/shared';
 import { useI18n } from '../lib/i18n';
-import { flyElement, prefersReducedMotion } from '../lib/animations';
+import { flyBookToTarget, prefersReducedMotion, replayClass } from '../lib/animations';
 
 const SPINE_PALETTE = ['#d9c7a3', '#b9c9b5', '#c9b0a0', '#a9b8c9', '#d4b483', '#9fb0a0', '#c7a9b3'];
 
@@ -21,18 +21,53 @@ interface Props {
   books: Book[];
   onSelectLevel: (level: Book['level']) => void;
   catalogueRef: React.RefObject<HTMLElement>;
+  levelSelectRef: React.RefObject<HTMLSelectElement>;
+}
+
+interface SpineProps {
+  book: Book;
+  label: string;
+  tip: string;
+  onHover: (book: Book) => void;
+  onSelect: (e: React.SyntheticEvent<HTMLElement>, book: Book) => void;
+}
+
+function Spine({ book, label, tip, onHover, onSelect }: SpineProps) {
+  return (
+    <div
+      className="bk"
+      tabIndex={0}
+      role="button"
+      data-id={book.id}
+      aria-label={`${book.title} — ${label} — ${tip}`}
+      style={{ ['--w' as string]: book.spineW, ['--h' as string]: book.spineH, ['--c' as string]: book.color }}
+      onPointerEnter={() => onHover(book)}
+      onClick={(e) => onSelect(e, book)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(e, book);
+        }
+      }}
+    >
+      <i className="sp">{label}</i>
+      <i className="cv" />
+    </div>
+  );
 }
 
 /**
  * The 3D shelf from the template: the room tilts with the pointer, spines flip
- * out on hover and a tooltip follows the cursor. Clicking a spine animates the
- * book flying into the catalogue and filters the list to that level.
+ * out on hover and a tooltip follows the cursor. Clicking a spine flies the
+ * book to the level filter and filters the catalogue to that level.
  */
-export function ShelfRoom({ books, onSelectLevel, catalogueRef }: Props) {
+export function ShelfRoom({ books, onSelectLevel, catalogueRef, levelSelectRef }: Props) {
   const { t, level } = useI18n();
   const roomRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef(0);
+  const flightRef = useRef<(() => void) | null>(null);
+  const pickedSpineRef = useRef<HTMLElement | null>(null);
   const [hovered, setHovered] = useState<Book | null>(null);
 
   const shelves = useMemo(() => {
@@ -100,59 +135,55 @@ export function ShelfRoom({ books, onSelectLevel, catalogueRef }: Props) {
     return () => window.removeEventListener('pointermove', handler);
   }, []);
 
-  const handleSpineClick = (e: React.MouseEvent<HTMLElement>, book: Book) => {
+  useEffect(
+    () => () => {
+      flightRef.current?.();
+      flightRef.current = null;
+      pickedSpineRef.current?.classList.remove('bk-picked');
+      pickedSpineRef.current = null;
+    },
+    [],
+  );
+
+  const handleSpineClick = (e: React.SyntheticEvent<HTMLElement>, book: Book) => {
+    setHovered(null);
     onSelectLevel(book.level);
     const catalogue = catalogueRef.current;
     if (!catalogue) return;
 
     if (prefersReducedMotion()) {
-      catalogue.scrollIntoView({ behavior: 'smooth' });
+      catalogue.scrollIntoView({ behavior: 'auto', block: 'start' });
       return;
     }
 
-    const from = e.currentTarget.getBoundingClientRect();
-    catalogue.scrollIntoView({ behavior: 'smooth' });
+    flightRef.current?.();
+    flightRef.current = null;
+    pickedSpineRef.current?.classList.remove('bk-picked');
 
-    // Wait a frame so the grid renders before measuring the target card.
-    requestAnimationFrame(() => {
-      const target = catalogue.querySelector<HTMLElement>('.mini');
-      if (!target) return;
-      const to = target.getBoundingClientRect();
-      const card = target.parentElement;
-      if (card) card.style.visibility = 'hidden';
-      flyElement(from, to, {
-        color: book.color,
-        width: from.width,
-        height: from.height,
-        scaleTo: to,
-      });
-      window.setTimeout(() => {
-        if (card) {
-          card.style.visibility = '';
-          card.classList.add('pop');
-        }
-      }, 1100);
+    const spine = e.currentTarget;
+    pickedSpineRef.current = spine;
+    spine.classList.add('bk-picked');
+    const from = spine.getBoundingClientRect();
+    catalogue.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    flightRef.current = flyBookToTarget({
+      from,
+      target: () => {
+        const select = levelSelectRef.current;
+        if (select) return select.getBoundingClientRect();
+        const heading = catalogue.querySelector('h2');
+        return heading ? heading.getBoundingClientRect() : null;
+      },
+      color: book.color,
+      label: level(book.level),
+      onFinish: () => {
+        flightRef.current = null;
+        pickedSpineRef.current?.classList.remove('bk-picked');
+        pickedSpineRef.current = null;
+        replayClass(levelSelectRef.current, 'level-pulse');
+      },
     });
   };
-
-  const Spine = ({ book }: { book: Book }) => (
-    <div
-      className="bk"
-      tabIndex={0}
-      role="button"
-      data-id={book.id}
-      aria-label={`${book.title} — ${level(book.level)}`}
-      style={{ ['--w' as string]: book.spineW, ['--h' as string]: book.spineH, ['--c' as string]: book.color }}
-      onPointerEnter={() => setHovered(book)}
-      onClick={(e) => handleSpineClick(e, book)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') handleSpineClick(e as unknown as React.MouseEvent<HTMLElement>, book);
-      }}
-    >
-      <i className="sp">{level(book.level)}</i>
-      <i className="cv" />
-    </div>
-  );
 
   return (
     <div className="scene">
@@ -183,7 +214,15 @@ export function ShelfRoom({ books, onSelectLevel, catalogueRef }: Props) {
               const book = books[k * 2];
               return (
                 <span key={`g${k}`} style={{ display: 'contents' }}>
-                  {book && <Spine book={book} />}
+                  {book && (
+                    <Spine
+                      book={book}
+                      label={level(book.level)}
+                      tip={t('tip')}
+                      onHover={setHovered}
+                      onSelect={handleSpineClick}
+                    />
+                  )}
                   {decorativeAfter[j]!.spines.map((s, i) => (
                     <div key={`a${r}-${j}-${i}`} className="dk" style={{ ['--w' as string]: s.w, ['--h' as string]: s.h, ['--c' as string]: s.color }} />
                   ))}

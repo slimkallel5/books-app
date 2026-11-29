@@ -10,13 +10,15 @@ interface Props {
   showOldPrice?: boolean;
   onOpen?: (book: Book) => void;
   cartButtonRef?: React.RefObject<HTMLButtonElement>;
+  /** Stagger delay for cards revealed by a shelf-level selection. */
+  enterDelay?: number;
 }
 
 /**
  * A catalogue/featured card. Clicking the mini cover opens the reader; the
  * "add" button animates a small book flying to the cart button.
  */
-export function BookCard({ book, tag, showOldPrice, onOpen, cartButtonRef }: Props) {
+export function BookCard({ book, tag, showOldPrice, onOpen, cartButtonRef, enterDelay }: Props) {
   const { t, level } = useI18n();
   const add = useCart((s) => s.add);
 
@@ -30,7 +32,10 @@ export function BookCard({ book, tag, showOldPrice, onOpen, cartButtonRef }: Pro
   };
 
   return (
-    <div className="card">
+    <div
+      className={`card${enterDelay !== undefined ? ' card-in' : ''}`}
+      style={enterDelay !== undefined ? { animationDelay: `${enterDelay}ms` } : undefined}
+    >
       <div
         className="mini"
         data-open={book.id}

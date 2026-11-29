@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SORTS, type Book, type Level, type Sort } from '@maktaba/shared';
 import { useI18n } from '../lib/i18n';
 import { useBooks, useFeatured } from '../lib/hooks';
@@ -7,6 +7,7 @@ import { ShelfRoom } from '../components/ShelfRoom';
 import { BookReader } from '../components/BookReader';
 import { api } from '../lib/api';
 import { useQuery } from '@tanstack/react-query';
+import { prefersReducedMotion } from '../lib/animations';
 
 export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTMLButtonElement> }) {
   const { t, level } = useI18n();
@@ -15,12 +16,21 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
   const [levelFilter, setLevelFilter] = useState<Level | 'all'>('all');
   const [sort, setSort] = useState<Sort>('featured');
   const [readerId, setReaderId] = useState<number | null>(null);
+  const [pendingShelfSelection, setPendingShelfSelection] = useState(false);
+  const [animateCatalogue, setAnimateCatalogue] = useState(false);
 
   const catalogueRef = useRef<HTMLElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
+  const levelSelectRef = useRef<HTMLSelectElement>(null);
+  const catalogueAnimationTimer = useRef<number | undefined>(undefined);
 
   const { data: featured } = useFeatured();
-  const { data: list, isLoading } = useBooks({ q, level: levelFilter, sort, limit: 24 });
+  const { data: list, isLoading, isPlaceholderData } = useBooks({
+    q,
+    level: levelFilter,
+    sort,
+    limit: 60,
+  });
   // The shelf always shows the full catalogue, independent of the active filters.
   const { data: allBooks } = useBooks({ limit: 60 });
 
@@ -34,6 +44,23 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
 
   const featuredItems = featured?.items ?? [];
 
+  useEffect(() => {
+    if (!pendingShelfSelection || isPlaceholderData || !list) return;
+    setPendingShelfSelection(false);
+    setAnimateCatalogue(true);
+    window.clearTimeout(catalogueAnimationTimer.current);
+    catalogueAnimationTimer.current = window.setTimeout(() => setAnimateCatalogue(false), 1200);
+  }, [pendingShelfSelection, isPlaceholderData, list]);
+
+  useEffect(() => () => window.clearTimeout(catalogueAnimationTimer.current), []);
+
+  const handleSelectLevel = (lvl: Level) => {
+    setQ('');
+    setSort('featured');
+    setLevelFilter(lvl);
+    setPendingShelfSelection(true);
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const hero = heroRef.current;
     if (!hero) return;
@@ -43,7 +70,10 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
   };
 
   const scrollToCatalogue = () =>
-    catalogueRef.current?.scrollIntoView({ behavior: 'smooth' });
+    catalogueRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      block: 'start',
+    });
 
   return (
     <>
@@ -59,32 +89,10 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
         <ShelfRoom
           books={shelfBooks}
           catalogueRef={catalogueRef}
-          onSelectLevel={(lvl) => {
-            setLevelFilter(lvl);
-            scrollToCatalogue();
-          }}
+          levelSelectRef={levelSelectRef}
+          onSelectLevel={handleSelectLevel}
         />
       </div>
-
-      <section className="cat" id="feat">
-        <h2 id="fh">{t('bs')}</h2>
-        <div className="grid" id="fg">
-          {featuredItems.map((book, k) => (
-            <BookCard
-              key={book.id}
-              book={book}
-              cartButtonRef={cartButtonRef}
-              showOldPrice
-              onOpen={(b) => setReaderId(b.id)}
-              tag={
-                book.discountPct > 0
-                  ? { label: `${t('off')} −${book.discountPct}%` }
-                  : { label: `#${k + 1}`, gold: true }
-              }
-            />
-          ))}
-        </div>
-      </section>
 
       <section className="cat" id="catalogue" ref={catalogueRef}>
         <h2 id="ch">{t('ch')}</h2>
@@ -103,6 +111,7 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
           </label>
           <select
             id="lv"
+            ref={levelSelectRef}
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value as Level | 'all')}
           >
@@ -134,17 +143,38 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
                 </div>
               ))
             : list && list.items.length > 0
-              ? list.items.map((book) => (
+              ? list.items.map((book, i) => (
                   <BookCard
                     key={book.id}
                     book={book}
                     cartButtonRef={cartButtonRef}
                     onOpen={(b) => setReaderId(b.id)}
+                    enterDelay={animateCatalogue ? Math.min(i * 45, 500) : undefined}
                   />
                 ))
               : (
                   <div className="empty">{t('none')}</div>
                 )}
+        </div>
+      </section>
+
+      <section className="cat" id="feat">
+        <h2 id="fh">{t('bs')}</h2>
+        <div className="grid" id="fg">
+          {featuredItems.map((book, k) => (
+            <BookCard
+              key={book.id}
+              book={book}
+              cartButtonRef={cartButtonRef}
+              showOldPrice
+              onOpen={(b) => setReaderId(b.id)}
+              tag={
+                book.discountPct > 0
+                  ? { label: `${t('off')} −${book.discountPct}%` }
+                  : { label: `#${k + 1}`, gold: true }
+              }
+            />
+          ))}
         </div>
       </section>
 

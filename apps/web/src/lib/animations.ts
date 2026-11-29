@@ -64,3 +64,81 @@ export function replayClass(el: HTMLElement | null, className: string): void {
   void el.offsetWidth;
   el.classList.add(className);
 }
+
+interface FlyBookOptions {
+  from: DOMRect;
+  target: () => DOMRect | null;
+  color: string;
+  label: string;
+  duration?: number;
+  onFinish?: () => void;
+}
+
+/**
+ * Fly a small book spine from the shelf to a moving target (the level filter),
+ * following the target while the page scrolls. Returns a cancel function that
+ * removes the clone without firing `onFinish`.
+ */
+export function flyBookToTarget({
+  from,
+  target,
+  color,
+  label,
+  duration = 950,
+  onFinish,
+}: FlyBookOptions): () => void {
+  const el = document.createElement('div');
+  el.className = 'shelf-fly';
+  el.textContent = label;
+  el.style.setProperty('--c', color);
+  el.style.width = `${from.width}px`;
+  el.style.height = `${from.height}px`;
+  document.body.append(el);
+
+  const startX = from.left + from.width / 2;
+  const startY = from.top + from.height / 2;
+  el.style.left = `${startX}px`;
+  el.style.top = `${startY}px`;
+  el.style.transform = 'translate(-50%, -50%)';
+  const start = performance.now();
+  let frame = 0;
+  let finished = false;
+
+  const cleanup = () => {
+    if (finished) return;
+    finished = true;
+    cancelAnimationFrame(frame);
+    el.remove();
+  };
+
+  const easeInOutCubic = (t: number) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = easeInOutCubic(t);
+    const rect = target();
+    const targetX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const targetY = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+    const x = startX + (targetX - startX) * eased;
+    const y = startY + (targetY - startY) * eased - Math.sin(Math.PI * t) * 130;
+    const scale = 1 - 0.55 * eased;
+    const spin = t * 360;
+
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.transform = `translate(-50%, -50%) perspective(700px) rotateY(${spin}deg) rotateZ(${
+      Math.sin(Math.PI * t) * -10
+    }deg) scale(${scale})`;
+
+    if (t < 1) {
+      frame = requestAnimationFrame(step);
+    } else {
+      cleanup();
+      onFinish?.();
+    }
+  };
+
+  frame = requestAnimationFrame(step);
+  return cleanup;
+}

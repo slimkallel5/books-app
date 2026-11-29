@@ -53,3 +53,7 @@ components and animations of the source template `Maktaba – The Digital Librar
   must not call `renderer.forceContextLoss()` (StrictMode remounts on the same canvas).
 - If the shelf looks empty on first paint, that is the API not having responded yet (the template had
   books hard-coded); it is not a missing animation import.
+- Home order is Catalogue (`#catalogue`) then Best sellers (`#feat`). A shelf spine click clears
+  search/sort, sets the `#lv` level filter, and flies the spine to that select
+  (`flyBookToTarget`); catalogue cards then stagger in with `card-in`. Keep `Spine` module-level so
+  the imperative `bk-picked` class survives re-renders.
