@@ -1,7 +1,12 @@
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { Check, Eye, GraduationCap, PackageX, Plus } from 'lucide-react';
 import { formatMoney, type Book } from '@maktaba/shared';
 import { useI18n } from '../lib/i18n';
-import { useCart } from '../lib/store';
+import { useCart, useToasts } from '../lib/store';
 import { flyElement, replayClass } from '../lib/animations';
+import { springSnappy } from '../lib/motion';
+import { stockTone } from '../lib/stock';
 
 interface Props {
   book: Book;
@@ -14,6 +19,8 @@ interface Props {
   enterDelay?: number;
 }
 
+const ADDED_FEEDBACK_MS = 1500;
+
 /**
  * A catalogue/featured card. Clicking the mini cover opens the reader; the
  * "add" button animates a small book flying to the cart button.
@@ -21,6 +28,11 @@ interface Props {
 export function BookCard({ book, tag, showOldPrice, onOpen, cartButtonRef, enterDelay }: Props) {
   const { t, level } = useI18n();
   const add = useCart((s) => s.add);
+  const pushToast = useToasts((s) => s.push);
+  const [justAdded, setJustAdded] = useState(false);
+  const feedbackTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(feedbackTimer.current), []);
 
   const handleAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
     add(book);
@@ -29,51 +41,91 @@ export function BookCard({ book, tag, showOldPrice, onOpen, cartButtonRef, enter
       flyElement(e.currentTarget.getBoundingClientRect(), cartRect, { color: book.color });
     }
     replayClass(cartButtonRef?.current ?? null, 'bump');
+    pushToast(`${book.title} · ${t('addedToCart')}`, 'success');
+    setJustAdded(true);
+    window.clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = window.setTimeout(() => setJustAdded(false), ADDED_FEEDBACK_MS);
   };
 
+  const tone = stockTone(book.stock);
+  const soldOut = tone === 'out';
+  const stockLabel = soldOut ? t('outOfStock') : tone === 'low' ? t('lowStock') : t('inStock');
+
   return (
-    <div
+    <motion.article
       className={`card${enterDelay !== undefined ? ' card-in' : ''}`}
       style={enterDelay !== undefined ? { animationDelay: `${enterDelay}ms` } : undefined}
+      whileHover={{ y: -6 }}
+      transition={springSnappy}
     >
-      <div
-        className="mini"
-        data-open={book.id}
-        style={{ ['--c' as string]: book.color }}
-        role="button"
-        tabIndex={0}
-        aria-label={`${t('open')} ${book.title}`}
-        onClick={() => onOpen?.(book)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onOpen?.(book);
-          }
-        }}
-      >
-        {book.title}
+      <div className="card-media">
+        <div
+          className="mini"
+          data-open={book.id}
+          style={{ ['--c' as string]: book.color }}
+          role="button"
+          tabIndex={0}
+          aria-label={`${t('open')} ${book.title}`}
+          onClick={() => onOpen?.(book)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onOpen?.(book);
+            }
+          }}
+        >
+          {book.title}
+        </div>
+
+        <button
+          className="quick-view"
+          aria-label={`${t('quickView')}: ${book.title}`}
+          onClick={() => onOpen?.(book)}
+        >
+          <Eye size={14} aria-hidden="true" />
+          {t('quickView')}
+        </button>
+
+        {tag && (
+          <span className="tag" style={tag.gold ? { background: 'var(--gold)' } : undefined}>
+            {tag.label}
+          </span>
+        )}
       </div>
 
-      {tag && (
-        <span className="tag" style={tag.gold ? { background: 'var(--gold)' } : undefined}>
-          {tag.label}
-        </span>
-      )}
-
-      <small>{level(book.level)}</small>
-      <b>{book.title}</b>
-      <span className="price">
-        {formatMoney(book.finalPriceMillimes)}
-        {showOldPrice && book.discountPct > 0 && (
-          <s style={{ color: 'var(--mut)', fontWeight: 400, marginInlineStart: 6 }}>
-            {formatMoney(book.priceMillimes)}
-          </s>
-        )}
+      <span className="card-level">
+        <GraduationCap size={13} aria-hidden="true" />
+        {level(book.level)}
       </span>
+      <b className="card-title">{book.title}</b>
 
-      <button className="btn" onClick={handleAdd}>
-        {t('add')}
-      </button>
-    </div>
+      <div className="card-meta">
+        <span className="price">
+          {formatMoney(book.finalPriceMillimes)}
+          {showOldPrice && book.discountPct > 0 && (
+            <s style={{ color: 'var(--mut)', fontWeight: 400, marginInlineStart: 6 }}>
+              {formatMoney(book.priceMillimes)}
+            </s>
+          )}
+        </span>
+        <span className={`stock-chip ${tone}`}>{stockLabel}</span>
+      </div>
+
+      <motion.button
+        className={`btn card-add${justAdded ? ' is-added' : ''}`}
+        onClick={handleAdd}
+        disabled={soldOut}
+        whileTap={soldOut ? undefined : { scale: 0.96 }}
+      >
+        {soldOut ? (
+          <PackageX size={15} aria-hidden="true" />
+        ) : justAdded ? (
+          <Check size={15} aria-hidden="true" />
+        ) : (
+          <Plus size={15} aria-hidden="true" />
+        )}
+        {soldOut ? t('outOfStock') : justAdded ? t('added') : t('add')}
+      </motion.button>
+    </motion.article>
   );
 }

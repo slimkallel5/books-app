@@ -1,51 +1,108 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  AlertTriangle,
+  LayoutDashboard,
+  LibraryBig,
+  LogOut,
+  ReceiptText,
+  Star,
+  Store,
+  Wallet,
+} from 'lucide-react';
+import {
+  formatMoney,
+  type Book,
+  type Level,
+  type OrderStatus,
+} from '@maktaba/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatMoney, LEVELS, type Book } from '@maktaba/shared';
 import { api, ApiError } from '../lib/api';
-import { useAuth } from '../lib/store';
+import { useAuth, useToasts } from '../lib/store';
 import { useI18n } from '../lib/i18n';
+import { EASE_OUT } from '../lib/motion';
+import { StatCard } from '../components/admin/StatCard';
+import { AdminCatalogue } from '../components/admin/AdminCatalogue';
+import { AdminOrders } from '../components/admin/AdminOrders';
+import { AdminOverview } from '../components/admin/AdminOverview';
+import { EMPTY_BOOK_FORM, type BookFormState } from '../components/admin/types';
 
-const emptyForm = {
-  slug: '',
-  title: '',
-  level: 'g1',
-  color: '#c2542d',
-  price: 10,
-  discountPct: 0,
-  spineW: 30,
-  spineH: 130,
-  description: '',
-  isFeatured: false,
-  stock: 100,
-};
+type Tab = 'overview' | 'catalogue' | 'orders';
 
-/** Admin dashboard: manage the catalogue and review incoming orders. */
+const TABS: { id: Tab; labelKey: 'overview' | 'catalogue' | 'orders'; Icon: typeof LayoutDashboard }[] =
+  [
+    { id: 'overview', labelKey: 'overview', Icon: LayoutDashboard },
+    { id: 'catalogue', labelKey: 'catalogue', Icon: LibraryBig },
+    { id: 'orders', labelKey: 'orders', Icon: ReceiptText },
+  ];
+
+/** Admin dashboard: catalogue KPIs, book management and incoming orders. */
 export function AdminPage() {
-  const { t, level } = useI18n();
+  const { t } = useI18n();
   const token = useAuth((s) => s.token);
   const user = useAuth((s) => s.user);
   const logout = useAuth((s) => s.logout);
+  const pushToast = useToasts((s) => s.push);
   const queryClient = useQueryClient();
 
-  const [form, setForm] = useState(emptyForm);
+  const [tab, setTab] = useState<Tab>('overview');
+  const [form, setForm] = useState<BookFormState>(EMPTY_BOOK_FORM);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [bookQuery, setBookQuery] = useState('');
+  const [bookLevel, setBookLevel] = useState<Level | 'all'>('all');
+  const [orderQuery, setOrderQuery] = useState('');
+  const [orderStatus, setOrderStatus] = useState<OrderStatus | 'all'>('all');
 
-  const { data: books } = useQuery({
+  const booksQuery = useQuery({
     queryKey: ['books', { limit: 60, sort: 'featured' }],
     queryFn: () => api.listBooks({ limit: 60 }),
   });
 
-  const { data: orders } = useQuery({
+  const ordersQuery = useQuery({
     queryKey: ['orders'],
     queryFn: () => api.listOrders(token!),
     enabled: !!token,
   });
 
+  const books = useMemo(() => booksQuery.data?.items ?? [], [booksQuery.data]);
+  const orders = useMemo(() => ordersQuery.data?.items ?? [], [ordersQuery.data]);
+
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ['books'] });
     void queryClient.invalidateQueries({ queryKey: ['featured'] });
   };
+
+  const filteredBooks = useMemo(() => {
+    const needle = bookQuery.trim().toLowerCase();
+    return books.filter(
+      (book) =>
+        (bookLevel === 'all' || book.level === bookLevel) &&
+        (!needle ||
+          book.title.toLowerCase().includes(needle) ||
+          book.slug.toLowerCase().includes(needle)),
+    );
+  }, [books, bookQuery, bookLevel]);
+
+  const filteredOrders = useMemo(() => {
+    const needle = orderQuery.trim().toLowerCase();
+    return orders.filter(
+      (order) =>
+        (orderStatus === 'all' || order.status === orderStatus) &&
+        (!needle ||
+          order.name.toLowerCase().includes(needle) ||
+          order.orderNo.toLowerCase().includes(needle) ||
+          order.city.toLowerCase().includes(needle)),
+    );
+  }, [orders, orderQuery, orderStatus]);
+
+  const revenue = orders.reduce((sum, order) => sum + order.totalMillimes, 0);
+  const featuredCount = books.filter((book) => book.isFeatured).length;
+  const pendingCount = orders.filter((order) => order.status === 'pending').length;
+  const lowStockCount = books.filter((book) => book.stock < 10).length;
 
   const startEdit = (book: Book) => {
     setEditingId(book.id);
@@ -62,12 +119,26 @@ export function AdminPage() {
       isFeatured: book.isFeatured,
       stock: book.stock,
     });
+    setError(null);
+    setTab('catalogue');
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setForm(EMPTY_BOOK_FORM);
+    setError(null);
+  };
+
+  const newBook = () => {
+    cancelEdit();
+    setTab('catalogue');
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) return;
     setError(null);
+    setBusy(true);
     const payload = {
       slug: form.slug,
       title: form.title,
@@ -84,171 +155,209 @@ export function AdminPage() {
     try {
       if (editingId) await api.updateBook(token, editingId, payload);
       else await api.createBook(token, payload);
-      setForm(emptyForm);
-      setEditingId(null);
+      pushToast(editingId ? t('updated') : t('created'), 'success');
+      cancelEdit();
       invalidate();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('error'));
+    } finally {
+      setBusy(false);
     }
   };
 
   const remove = async (id: number) => {
     if (!token) return;
-    await api.deleteBook(token, id);
-    invalidate();
+    try {
+      await api.deleteBook(token, id);
+      pushToast(t('deleted'), 'success');
+      if (editingId === id) cancelEdit();
+      invalidate();
+    } catch (err) {
+      pushToast(err instanceof ApiError ? err.message : t('error'), 'error');
+    } finally {
+      setConfirmingId(null);
+    }
   };
 
+  const initials =
+    user?.name
+      .split(/\s+/)
+      .map((part) => part.slice(0, 1))
+      .slice(0, 2)
+      .join('')
+      .toUpperCase() ?? 'MK';
+
   return (
-    <section className="cat">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <h2 style={{ margin: 0 }}>
-          {t('admin')} · {user?.name}
-        </h2>
-        <button className="ghost" onClick={logout}>
-          {t('logout')}
+    <div className="admin">
+      <aside className="admin-side">
+        <span className="admin-side-label">{t('dashboard')}</span>
+        {TABS.map(({ id, labelKey, Icon }) => (
+          <button
+            key={id}
+            className={`admin-tab${tab === id ? ' is-active' : ''}`}
+            onClick={() => setTab(id)}
+            aria-current={tab === id ? 'page' : undefined}
+          >
+            <Icon size={17} aria-hidden="true" />
+            {t(labelKey)}
+          </button>
+        ))}
+
+        <div className="admin-side-sep" />
+
+        <Link className="admin-side-link" to="/" title={t('backToStore')}>
+          <Store size={16} aria-hidden="true" />
+          <span>{t('backToStore')}</span>
+        </Link>
+        <button className="admin-side-link" onClick={logout} title={t('logout')}>
+          <LogOut size={16} aria-hidden="true" />
+          <span>{t('logout')}</span>
         </button>
-      </div>
+      </aside>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 24, marginTop: 24 }}>
-        <form className="fm" onSubmit={submit} style={{ width: '100%' }}>
-          <h3 style={{ margin: 0 }}>{editingId ? t('edit') : t('create')}</h3>
-          <label>
-            {t('bookTitle')}
-            <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
-          </label>
-          <label>
-            Slug
-            <input
-              value={form.slug}
-              onChange={(e) => setForm({ ...form, slug: e.target.value })}
-              required
-              pattern="[a-z0-9-]+"
-            />
-          </label>
-          <label>
-            {t('bookLevel')}
-            <select value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })}>
-              {LEVELS.map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  {level(lvl)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t('bookPrice')} (DT)
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              value={form.price}
-              onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
-              required
-            />
-          </label>
-          <label>
-            Discount %
-            <input
-              type="number"
-              min="0"
-              max="90"
-              value={form.discountPct}
-              onChange={(e) => setForm({ ...form, discountPct: Number(e.target.value) })}
-            />
-          </label>
-          <label>
-            Colour
-            <input
-              type="color"
-              value={form.color}
-              onChange={(e) => setForm({ ...form, color: e.target.value })}
-            />
-          </label>
-          <label>
-            {t('bookDescription')}
-            <input
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-            />
-          </label>
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <input
-              type="checkbox"
-              checked={form.isFeatured}
-              onChange={(e) => setForm({ ...form, isFeatured: e.target.checked })}
-            />
-            {t('featured')}
-          </label>
-
-          {error && (
-            <span className="err" role="alert">
-              {error}
+      <main className="admin-main">
+        <div className="admin-topbar">
+          <div>
+            <h1>{tab === 'overview' ? t('dashboard') : t(tab)}</h1>
+            <p>
+              {t('dashboard')} · {t(tab)}
+            </p>
+          </div>
+          <div className="admin-user">
+            <span className="avatar" aria-hidden="true">
+              {initials}
             </span>
-          )}
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button className="btn" type="submit">
-              {t('save')}
+            <span>
+              <b>{user?.name ?? t('admin')}</b>
+              <small>{user?.email}</small>
+            </span>
+            <button className="icon-btn" onClick={logout} aria-label={t('logout')} title={t('logout')}>
+              <LogOut size={16} aria-hidden="true" />
             </button>
-            {editingId && (
+          </div>
+        </div>
+
+        {tab === 'overview' && (
+          <div className="stats-grid">
+            <StatCard
+              label={t('statBooks')}
+              value={booksQuery.data?.total ?? books.length}
+              icon={LibraryBig}
+              tint="var(--acc-soft)"
+              color="var(--acc)"
+              hint={`${featuredCount} ${t('featured')}`}
+              delay={0}
+            />
+            <StatCard
+              label={t('statOrders')}
+              value={orders.length}
+              icon={ReceiptText}
+              tint="var(--info-soft)"
+              color="var(--info)"
+              hint={`${pendingCount} ${t('pending')}`}
+              delay={0.06}
+            />
+            <StatCard
+              label={t('statRevenue')}
+              value={revenue}
+              icon={Wallet}
+              tint="var(--ok-soft)"
+              color="var(--ok)"
+              format={(value) => formatMoney(Math.round(value))}
+              hint={`${orders.length} ${orders.length === 1 ? t('order') : t('orders')}`}
+              delay={0.12}
+            />
+            <StatCard
+              label={t('statFeatured')}
+              value={featuredCount}
+              icon={Star}
+              tint="var(--gold-soft)"
+              color="var(--gold)"
+              hint={`${lowStockCount} ${t('lowStock')}`}
+              delay={0.18}
+            />
+          </div>
+        )}
+
+        {(booksQuery.isError || ordersQuery.isError) && (
+          <div className="panel">
+            <div className="panel-body" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+              <span className="err" role="alert">
+                <AlertTriangle size={15} aria-hidden="true" />
+                {t('error')}
+              </span>
               <button
-                type="button"
                 className="ghost"
                 onClick={() => {
-                  setEditingId(null);
-                  setForm(emptyForm);
+                  void booksQuery.refetch();
+                  void ordersQuery.refetch();
                 }}
               >
-                {t('cancel')}
+                {t('retry')}
               </button>
+              <button className="ghost" onClick={logout}>
+                {t('logout')}
+              </button>
+            </div>
+          </div>
+        )}
+
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25, ease: EASE_OUT }}
+          >
+            {tab === 'overview' && (
+              <AdminOverview
+                books={books}
+                orders={orders}
+                loading={booksQuery.isLoading || ordersQuery.isLoading}
+                onViewOrders={() => setTab('orders')}
+                onViewCatalogue={() => setTab('catalogue')}
+                onNewBook={newBook}
+              />
             )}
-          </div>
-        </form>
 
-        <div>
-          <h3>{t('catalogue')}</h3>
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}>
-            {(books?.items ?? []).map((book) => (
-              <div className="card" key={book.id}>
-                <div className="mini" style={{ ['--c' as string]: book.color, height: 90 }}>
-                  {book.title}
-                </div>
-                <small>{level(book.level)}</small>
-                <span className="price">{formatMoney(book.finalPriceMillimes)}</span>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="ghost" onClick={() => startEdit(book)}>
-                    {t('edit')}
-                  </button>
-                  <button className="ghost" onClick={() => remove(book.id)}>
-                    {t('delete')}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+            {tab === 'catalogue' && (
+              <AdminCatalogue
+                books={filteredBooks}
+                total={booksQuery.data?.total ?? books.length}
+                loading={booksQuery.isLoading}
+                query={bookQuery}
+                onQuery={setBookQuery}
+                levelFilter={bookLevel}
+                onLevelFilter={setBookLevel}
+                form={form}
+                onFormChange={setForm}
+                editingId={editingId}
+                busy={busy}
+                error={error}
+                confirmingId={confirmingId}
+                onConfirmingId={setConfirmingId}
+                onSubmit={submit}
+                onEdit={startEdit}
+                onDelete={remove}
+                onCancel={cancelEdit}
+              />
+            )}
 
-          <h3 style={{ marginTop: 32 }}>{t('orders')}</h3>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: 'start' }}>#</th>
-                <th style={{ textAlign: 'start' }}>{t('nm')}</th>
-                <th style={{ textAlign: 'start' }}>{t('tot')}</th>
-                <th style={{ textAlign: 'start' }}>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(orders?.items ?? []).map((order) => (
-                <tr key={order.id} style={{ borderTop: '1px solid var(--line)' }}>
-                  <td>{order.orderNo}</td>
-                  <td>{order.name}</td>
-                  <td>{formatMoney(order.totalMillimes)}</td>
-                  <td>{order.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+            {tab === 'orders' && (
+              <AdminOrders
+                orders={filteredOrders}
+                loading={ordersQuery.isLoading}
+                query={orderQuery}
+                onQuery={setOrderQuery}
+                status={orderStatus}
+                onStatus={setOrderStatus}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
+
+      </main>
+    </div>
   );
 }

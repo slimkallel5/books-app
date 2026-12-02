@@ -10,6 +10,55 @@
   --wood: #c9a26b;
   --wood2: #a97f4a;
   --line: #e3d6b8;
+
+  /* Footer is a fixed dark band in both themes. */
+  --footer-bg: #241b12;
+  --footer-ink: #f6ecdd;
+
+  /* Semantic surfaces derived from the template palette. */
+  --surface: var(--card);
+  --surface-2: color-mix(in srgb, var(--card) 72%, var(--bg2));
+  --surface-3: color-mix(in srgb, var(--bg2) 70%, var(--bg));
+  --acc-soft: color-mix(in srgb, var(--acc) 12%, transparent);
+  --acc-softer: color-mix(in srgb, var(--acc) 6%, transparent);
+  --gold-soft: color-mix(in srgb, var(--gold) 16%, transparent);
+  --ring: color-mix(in srgb, var(--acc) 65%, transparent);
+
+  /* Status colours (WCAG AA on the parchment surfaces). */
+  --ok: #2f6f4f;
+  --ok-soft: color-mix(in srgb, var(--ok) 14%, transparent);
+  --warn: #9a6b12;
+  --warn-soft: color-mix(in srgb, var(--warn) 16%, transparent);
+  --info: #2f6f8f;
+  --info-soft: color-mix(in srgb, var(--info) 14%, transparent);
+  --danger: #a83a2a;
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+
+  /* Radii scale. */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* Elevation scale — warm-tinted so shadows sit inside the palette. */
+  --shadow-xs: 0 1px 2px rgb(43 33 24 / 0.06);
+  --shadow-sm: 0 4px 10px -4px rgb(43 33 24 / 0.14);
+  --shadow-md: 0 14px 28px -14px rgb(43 33 24 / 0.28);
+  --shadow-lg: 0 28px 56px -24px rgb(43 33 24 / 0.36);
+  --shadow-glow: 0 0 0 1px var(--acc-soft), 0 18px 36px -20px color-mix(in srgb, var(--acc) 55%, transparent);
+
+  /* Motion tokens — mirrored by `lib/motion.ts` for JS-driven animations. */
+  --dur-instant: 90ms;
+  --dur-fast: 150ms;
+  --dur: 220ms;
+  --dur-slow: 380ms;
+  --dur-slower: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -33,6 +82,14 @@
   --mut: #b5a58e;
   --card: #2d251b;
   --line: #43372a;
+  --ok: #7fc49b;
+  --warn: #e0b25e;
+  --info: #82b6d6;
+  --danger: #e58a76;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-sm: 0 6px 14px -6px rgb(0 0 0 / 0.5);
+  --shadow-md: 0 18px 34px -18px rgb(0 0 0 / 0.65);
+  --shadow-lg: 0 32px 64px -28px rgb(0 0 0 / 0.8);
 }
 
 :root[data-theme='light'] {
@@ -42,4 +99,17 @@
   --mut: #7a6a58;
   --card: #fffaf0;
   --line: #e3d6b8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ok: #7fc49b;
+    --warn: #e0b25e;
+    --info: #82b6d6;
+    --danger: #e58a76;
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-sm: 0 6px 14px -6px rgb(0 0 0 / 0.5);
+    --shadow-md: 0 18px 34px -18px rgb(0 0 0 / 0.65);
+    --shadow-lg: 0 32px 64px -28px rgb(0 0 0 / 0.8);
+  }
 }
