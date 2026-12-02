@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { formatMoney, type Book } from '@maktaba/shared';
+import type { Book } from '@maktaba/shared';
 import { useI18n } from '../lib/i18n';
 import { flyBookToTarget, prefersReducedMotion, replayClass } from '../lib/animations';
 
@@ -39,7 +39,7 @@ function Spine({ book, label, tip, onHover, onSelect }: SpineProps) {
       tabIndex={0}
       role="button"
       data-id={book.id}
-      aria-label={`${book.title} — ${label} — ${tip}`}
+      aria-label={`${label} — ${tip}`}
       style={{ ['--w' as string]: book.spineW, ['--h' as string]: book.spineH, ['--c' as string]: book.color }}
       onPointerEnter={() => onHover(book)}
       onClick={(e) => onSelect(e, book)}
@@ -117,11 +117,10 @@ export function ShelfRoom({ books, onSelectLevel, catalogueRef, levelSelectRef }
       tip.style.opacity = '0';
       return;
     }
-    tip.innerHTML = `<b>${hovered.title}</b><span>${level(hovered.level)}</span><br/><em>${formatMoney(
-      hovered.finalPriceMillimes,
-    )}</em> · <span>${t('tip')}</span>`;
+    // The shelf spine represents a level, not a purchasable book.
+    tip.innerHTML = `<b>${level(hovered.level)}</b>`;
     tip.style.opacity = '1';
-  }, [hovered, level, t]);
+  }, [hovered, level]);
 
   // Keep the tooltip near the cursor without re-rendering React on every move.
   useEffect(() => {

@@ -31,9 +31,10 @@ describe('BookCard', () => {
 
   it('renders the title, level label and discounted price', () => {
     render(<BookCard book={book} showOldPrice />);
-    // The title appears on both the mini cover and the caption.
+    // The title appears on both the cover and the caption.
     expect(screen.getAllByText('Maths 6')).toHaveLength(2);
-    expect(screen.getByText('Primary grade 6')).toBeInTheDocument();
+    // The level appears on the cover badge and in the caption.
+    expect(screen.getAllByText('Primary grade 6')).toHaveLength(2);
     expect(screen.getByText(/15\.3 DT/)).toBeInTheDocument();
     // The struck-through original price is shown for offers.
     expect(screen.getByText(/18\.0 DT/)).toBeInTheDocument();

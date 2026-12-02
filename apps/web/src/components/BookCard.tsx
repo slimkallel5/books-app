@@ -7,6 +7,7 @@ import { useCart, useToasts } from '../lib/store';
 import { flyElement, replayClass } from '../lib/animations';
 import { springSnappy } from '../lib/motion';
 import { stockTone } from '../lib/stock';
+import { BookCover } from './BookCover';
 
 interface Props {
   book: Book;
@@ -55,27 +56,24 @@ export function BookCard({ book, tag, showOldPrice, onOpen, cartButtonRef, enter
     <motion.article
       className={`card${enterDelay !== undefined ? ' card-in' : ''}`}
       style={enterDelay !== undefined ? { animationDelay: `${enterDelay}ms` } : undefined}
-      whileHover={{ y: -6 }}
+      whileHover={{ y: -8, rotateX: 2, rotateY: -2 }}
       transition={springSnappy}
     >
       <div className="card-media">
-        <div
-          className="mini"
+        <button
+          type="button"
+          className="card-cover"
           data-open={book.id}
-          style={{ ['--c' as string]: book.color }}
-          role="button"
-          tabIndex={0}
           aria-label={`${t('open')} ${book.title}`}
           onClick={() => onOpen?.(book)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onOpen?.(book);
-            }
-          }}
         >
-          {book.title}
-        </div>
+          <BookCover
+            title={book.title}
+            color={book.color}
+            levelLabel={level(book.level)}
+            coverUrl={book.coverUrl}
+          />
+        </button>
 
         <button
           className="quick-view"
