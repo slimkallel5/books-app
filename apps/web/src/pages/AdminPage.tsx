@@ -118,6 +118,10 @@ export function AdminPage() {
       description: book.description,
       isFeatured: book.isFeatured,
       stock: book.stock,
+      coverUrl: book.coverUrl,
+      pdfUrl: book.pdfUrl,
+      coverFile: null,
+      pdfFile: null,
     });
     setError(null);
     setTab('catalogue');
@@ -151,14 +155,29 @@ export function AdminPage() {
       description: form.description,
       isFeatured: form.isFeatured,
       stock: Number(form.stock),
+      coverUrl: form.coverUrl,
+      pdfUrl: form.pdfUrl,
     };
+    let saved: Book | null = null;
     try {
-      if (editingId) await api.updateBook(token, editingId, payload);
-      else await api.createBook(token, payload);
+      saved = editingId
+        ? await api.updateBook(token, editingId, payload)
+        : await api.createBook(token, payload);
+      if (form.coverFile) saved = await api.uploadCover(token, saved.id, form.coverFile);
+      if (form.pdfFile) saved = await api.uploadPdf(token, saved.id, form.pdfFile);
       pushToast(editingId ? t('updated') : t('created'), 'success');
       cancelEdit();
       invalidate();
     } catch (err) {
+      // Keep the saved row in edit mode so a retry cannot create a duplicate.
+      if (saved) {
+        setEditingId(saved.id);
+        setForm((current) => ({
+          ...current,
+          coverUrl: saved!.coverUrl,
+          pdfUrl: saved!.pdfUrl,
+        }));
+      }
       setError(err instanceof ApiError ? err.message : t('error'));
     } finally {
       setBusy(false);

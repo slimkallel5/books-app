@@ -15,6 +15,13 @@ import type {
 export const API_URL: string =
   (Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? 'http://localhost:4000/api/v1';
 
+/** Resolve an API-relative asset path (e.g. `/uploads/covers/x.png`) to a URL. */
+export function assetUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (/^(https?:|data:|file:)/i.test(url)) return url;
+  return new URL(url, new URL(API_URL).origin).href;
+}
+
 export interface Paginated<T> {
   items: T[];
   page: number;

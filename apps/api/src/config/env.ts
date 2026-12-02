@@ -23,6 +23,7 @@ const envSchema = z.object({
   JWT_REFRESH_TTL: z.coerce.number().int().default(604800),
   ADMIN_EMAIL: z.string().email().default('admin@maktaba.local'),
   ADMIN_PASSWORD: z.string().min(6).default('admin12345'),
+  UPLOAD_DIR: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -35,5 +36,8 @@ export const env = {
   ...parsed.data,
   corsOrigins: parsed.data.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
   isTest: parsed.data.NODE_ENV === 'test',
+  uploadDir: parsed.data.UPLOAD_DIR
+    ? path.resolve(parsed.data.UPLOAD_DIR)
+    : path.resolve(here, '../../uploads'),
 };
 export type Env = typeof env;

@@ -17,6 +17,7 @@ const book: Book = {
   spineW: 36,
   spineH: 168,
   coverUrl: null,
+  pdfUrl: null,
   description: 'A mathematics book.',
   isFeatured: true,
   stock: 10,

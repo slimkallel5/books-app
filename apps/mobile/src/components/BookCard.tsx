@@ -1,8 +1,9 @@
 import { formatMoney, type Book } from '@maktaba/shared';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { radius, space } from '@maktaba/ui-tokens/rn';
 import { useI18n } from '../lib/i18n';
 import { useTheme } from '../lib/theme';
+import { assetUrl } from '../lib/api';
 
 interface Props {
   book: Book;
@@ -27,9 +28,13 @@ export function BookCard({ book, onAdd, onOpen }: Props) {
         accessibilityRole="button"
         accessibilityLabel={book.title}
       >
-        <Text style={styles.miniTitle} numberOfLines={2}>
-          {book.title}
-        </Text>
+        {book.coverUrl ? (
+          <Image source={{ uri: assetUrl(book.coverUrl)! }} style={styles.miniArt} />
+        ) : (
+          <Text style={styles.miniTitle} numberOfLines={2}>
+            {book.title}
+          </Text>
+        )}
       </Pressable>
 
       {discounted ? (
@@ -79,7 +84,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.cover,
     padding: space(3),
     justifyContent: 'flex-end',
+    overflow: 'hidden',
   },
+  miniArt: { ...StyleSheet.absoluteFillObject, borderRadius: radius.cover },
   miniTitle: { color: '#fff', fontWeight: '800', fontSize: 16 },
   tag: {
     alignSelf: 'flex-start',

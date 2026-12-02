@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { formatMoney } from '@maktaba/shared';
 import { radius, space } from '@maktaba/ui-tokens/rn';
 import { Button } from '../../src/components/Button';
 import { useBook } from '../../src/lib/hooks';
 import { useI18n } from '../../src/lib/i18n';
 import { useTheme } from '../../src/lib/theme';
+import { assetUrl } from '../../src/lib/api';
 import { useCart } from '../../src/lib/store';
 
 /**
@@ -41,7 +43,11 @@ export default function BookDetailScreen() {
       contentContainerStyle={{ padding: space(5), gap: space(4) }}
     >
       <View style={[styles.cover, { backgroundColor: book.color }]}>
-        <Text style={styles.coverTitle}>{book.title}</Text>
+        {book.coverUrl ? (
+          <Image source={{ uri: assetUrl(book.coverUrl)! }} style={styles.coverArt} />
+        ) : (
+          <Text style={styles.coverTitle}>{book.title}</Text>
+        )}
       </View>
 
       <Text style={[styles.level, { color: theme.mut }]}>{level(book.level)}</Text>
@@ -58,7 +64,19 @@ export default function BookDetailScreen() {
 
       <Text style={[styles.desc, { color: theme.ink }]}>{book.description}</Text>
 
-      <Button label={t('add')} onPress={() => add(book)} />
+      <View style={styles.actions}>
+        <Button label={t('add')} onPress={() => add(book)} />
+        {book.pdfUrl ? (
+          <Button
+            label={t('viewPdf')}
+            variant="ghost"
+            onPress={() => {
+              const url = assetUrl(book.pdfUrl);
+              if (url) void Linking.openURL(url);
+            }}
+          />
+        ) : null}
+      </View>
 
       <View style={[styles.reader, { backgroundColor: theme.page, borderColor: theme.line }]}>
         <Text style={[styles.pageTitle, { color: theme.pageInk }]}>
@@ -92,10 +110,18 @@ export default function BookDetailScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  cover: { height: 200, borderRadius: radius.cover, justifyContent: 'flex-end', padding: space(4) },
+  cover: {
+    height: 200,
+    borderRadius: radius.cover,
+    justifyContent: 'flex-end',
+    padding: space(4),
+    overflow: 'hidden',
+  },
+  coverArt: { ...StyleSheet.absoluteFillObject, borderRadius: radius.cover },
   coverTitle: { color: '#fff', fontSize: 24, fontWeight: '800' },
   level: { fontSize: 13 },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: space(2) },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space(3) },
   price: { fontSize: 20, fontWeight: '700' },
   strike: { textDecorationLine: 'line-through' },
   desc: { fontSize: 15, lineHeight: 22 },
