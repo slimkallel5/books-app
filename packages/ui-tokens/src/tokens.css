@@ -2,6 +2,8 @@
 :root {
   --bg: #f7f1e3;
   --bg2: #efe4cb;
+  /* The same parchment gradient used by the 3D library shelf. */
+  --bg-gradient: linear-gradient(180deg, var(--bg), var(--bg2));
   --ink: #2b2118;
   --mut: #7a6a58;
   --card: #fffaf0;
@@ -62,6 +64,8 @@
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  /* Native select popups follow the active theme. */
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -72,6 +76,7 @@
     --mut: #b5a58e;
     --card: #2d251b;
     --line: #43372a;
+    color-scheme: dark;
   }
 }
 
@@ -82,6 +87,7 @@
   --mut: #b5a58e;
   --card: #2d251b;
   --line: #43372a;
+  color-scheme: dark;
   --ok: #7fc49b;
   --warn: #e0b25e;
   --info: #82b6d6;

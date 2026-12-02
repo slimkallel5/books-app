@@ -57,3 +57,6 @@ components and animations of the source template `Maktaba – The Digital Librar
   search/sort, sets the `#lv` level filter, and flies the spine to that select
   (`flyBookToTarget`); catalogue cards then stagger in with `card-in`. Keep `Spine` module-level so
   the imperative `bk-picked` class survives re-renders.
+- The page surface uses `--bg-gradient` (the same parchment gradient as the 3D `.room` shelf).
+  Catalogue covers are `BookCover` (CSS 3D spine/pages/cover); the shelf tooltip intentionally shows
+  only the level because a spine is a level filter, not a book.
