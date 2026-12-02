@@ -12,6 +12,10 @@ export interface BookFormState {
   description: string;
   isFeatured: boolean;
   stock: number;
+  coverUrl: string | null;
+  pdfUrl: string | null;
+  coverFile: File | null;
+  pdfFile: File | null;
 }
 
 export const EMPTY_BOOK_FORM: BookFormState = {
@@ -26,4 +30,8 @@ export const EMPTY_BOOK_FORM: BookFormState = {
   description: '',
   isFeatured: false,
   stock: 100,
+  coverUrl: null,
+  pdfUrl: null,
+  coverFile: null,
+  pdfFile: null,
 };

@@ -14,6 +14,7 @@ const book = (id: number, price: number) =>
     spineW: 30,
     spineH: 130,
     coverUrl: null,
+    pdfUrl: null,
     description: '',
     isFeatured: false,
     stock: 10,

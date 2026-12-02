@@ -119,6 +119,18 @@ export interface Messages {
   confirmed: string;
   shipped: string;
   cancelled: string;
+  coverImage: string;
+  bookPdf: string;
+  chooseImage: string;
+  choosePdf: string;
+  viewPdf: string;
+  uploadHint: string;
+  removeFile: string;
+  a3Reader: string;
+  firstPage: string;
+  lastPage: string;
+  pdfLoading: string;
+  pdfError: string;
 }
 
 const en: Messages = {
@@ -236,6 +248,18 @@ const en: Messages = {
   confirmed: 'Confirmed',
   shipped: 'Shipped',
   cancelled: 'Cancelled',
+  coverImage: 'Cover image',
+  bookPdf: 'Book PDF (A3 pages)',
+  chooseImage: 'Choose image',
+  choosePdf: 'Choose PDF',
+  viewPdf: 'View PDF',
+  uploadHint: 'Files are uploaded when you save.',
+  removeFile: 'Remove',
+  a3Reader: 'A3 page view',
+  firstPage: 'First page',
+  lastPage: 'Last page',
+  pdfLoading: 'Preparing pages…',
+  pdfError: 'Could not load the PDF.',
 };
 
 const fr: Messages = {
@@ -353,6 +377,18 @@ const fr: Messages = {
   confirmed: 'Confirmée',
   shipped: 'Expédiée',
   cancelled: 'Annulée',
+  coverImage: 'Image de couverture',
+  bookPdf: 'Livre PDF (pages A3)',
+  chooseImage: 'Choisir une image',
+  choosePdf: 'Choisir un PDF',
+  viewPdf: 'Voir le PDF',
+  uploadHint: 'Les fichiers sont envoyés à l’enregistrement.',
+  removeFile: 'Retirer',
+  a3Reader: 'Lecture A3',
+  firstPage: 'Première page',
+  lastPage: 'Dernière page',
+  pdfLoading: 'Préparation des pages…',
+  pdfError: 'Impossible de charger le PDF.',
 };
 
 const ar: Messages = {
@@ -470,6 +506,18 @@ const ar: Messages = {
   confirmed: 'مؤكّد',
   shipped: 'تم الشحن',
   cancelled: 'ملغى',
+  coverImage: 'صورة الغلاف',
+  bookPdf: 'كتاب PDF (صفحات A3)',
+  chooseImage: 'اختيار صورة',
+  choosePdf: 'اختيار ملف PDF',
+  viewPdf: 'عرض PDF',
+  uploadHint: 'يتم رفع الملفات عند الحفظ.',
+  removeFile: 'إزالة',
+  a3Reader: 'عرض A3',
+  firstPage: 'الصفحة الأولى',
+  lastPage: 'الصفحة الأخيرة',
+  pdfLoading: 'جارٍ تجهيز الصفحات…',
+  pdfError: 'تعذّر تحميل ملف PDF.',
 };
 
 export const MESSAGES: Record<Locale, Messages> = { en, fr, ar };

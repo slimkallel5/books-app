@@ -1,11 +1,25 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import { bookListQuerySchema, bookUpsertSchema } from '@maktaba/shared';
 import { requireAdmin, requireAuth } from '../../middleware/auth.js';
 import { validate, validatedQuery } from '../../middleware/validate.js';
-import { notFound } from '../../lib/errors.js';
+import { badRequest, notFound } from '../../lib/errors.js';
+import {
+  coverUpload,
+  coverUrlFor,
+  discardFile,
+  hasValidSignature,
+  pdfUpload,
+  pdfUrlFor,
+  removeUpload,
+} from '../../lib/uploads.js';
 import * as repo from './books.repo.js';
 
 export const booksRouter = Router();
+
+const numericId: RequestHandler = (req, _res, next) => {
+  if (/^\d+$/.test(req.params.id ?? '')) return next();
+  next(badRequest('Invalid book id'));
+};
 
 /** GET /books — search, filter by level, sort and paginate. */
 booksRouter.get('/', validate(bookListQuerySchema, 'query'), async (req, res, next) => {
@@ -53,8 +67,12 @@ booksRouter.put(
   validate(bookUpsertSchema),
   async (req, res, next) => {
     try {
-      const book = await repo.updateBook(Number(req.params.id), req.body);
+      const existing = await repo.getBookById(Number(req.params.id));
+      if (!existing) throw notFound('Book not found');
+      const book = await repo.updateBook(existing.id, req.body);
       if (!book) throw notFound('Book not found');
+      if (existing.coverUrl !== book.coverUrl) await removeUpload(existing.coverUrl);
+      if (existing.pdfUrl !== book.pdfUrl) await removeUpload(existing.pdfUrl);
       res.json(book);
     } catch (err) {
       next(err);
@@ -65,9 +83,90 @@ booksRouter.put(
 /** Admin: delete a book. */
 booksRouter.delete('/:id', requireAuth, requireAdmin, async (req, res, next) => {
   try {
-    const ok = await repo.deleteBook(Number(req.params.id));
+    const existing = await repo.getBookById(Number(req.params.id));
+    if (!existing) throw notFound('Book not found');
+    const ok = await repo.deleteBook(existing.id);
     if (!ok) throw notFound('Book not found');
+    await Promise.all([removeUpload(existing.coverUrl), removeUpload(existing.pdfUrl)]);
     res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Admin: upload or replace the cover image. */
+booksRouter.post(
+  '/:id/cover',
+  requireAuth,
+  requireAdmin,
+  numericId,
+  coverUpload.single('cover'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) throw badRequest('Cover image is required');
+      const id = Number(req.params.id);
+      const existing = await repo.getBookById(id);
+      if (!existing) throw notFound('Book not found');
+      if (!(await hasValidSignature(req.file.path, 'cover'))) {
+        throw badRequest('File content is not a supported image');
+      }
+      const book = await repo.setBookAsset(id, 'cover', coverUrlFor(req.file.filename));
+      await removeUpload(existing.coverUrl);
+      res.json(book);
+    } catch (err) {
+      await discardFile(req.file);
+      next(err);
+    }
+  },
+);
+
+/** Admin: upload or replace the book PDF edition. */
+booksRouter.post(
+  '/:id/pdf',
+  requireAuth,
+  requireAdmin,
+  numericId,
+  pdfUpload.single('pdf'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) throw badRequest('PDF file is required');
+      const id = Number(req.params.id);
+      const existing = await repo.getBookById(id);
+      if (!existing) throw notFound('Book not found');
+      if (!(await hasValidSignature(req.file.path, 'pdf'))) {
+        throw badRequest('File content is not a valid PDF');
+      }
+      const book = await repo.setBookAsset(id, 'pdf', pdfUrlFor(req.file.filename));
+      await removeUpload(existing.pdfUrl);
+      res.json(book);
+    } catch (err) {
+      await discardFile(req.file);
+      next(err);
+    }
+  },
+);
+
+/** Admin: remove the cover image and fall back to the typographic cover. */
+booksRouter.delete('/:id/cover', requireAuth, requireAdmin, numericId, async (req, res, next) => {
+  try {
+    const existing = await repo.getBookById(Number(req.params.id));
+    if (!existing) throw notFound('Book not found');
+    const book = await repo.setBookAsset(existing.id, 'cover', null);
+    await removeUpload(existing.coverUrl);
+    res.json(book);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Admin: remove the PDF edition. */
+booksRouter.delete('/:id/pdf', requireAuth, requireAdmin, numericId, async (req, res, next) => {
+  try {
+    const existing = await repo.getBookById(Number(req.params.id));
+    if (!existing) throw notFound('Book not found');
+    const book = await repo.setBookAsset(existing.id, 'pdf', null);
+    await removeUpload(existing.pdfUrl);
+    res.json(book);
   } catch (err) {
     next(err);
   }

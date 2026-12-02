@@ -27,11 +27,20 @@ export class ApiError extends Error {
   }
 }
 
+/** Turn an API-relative asset path (e.g. `/uploads/covers/x.png`) into a URL. */
+export function assetUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  const base = new URL(API_URL, window.location.origin);
+  return new URL(url, base).href;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const isForm = typeof FormData !== 'undefined' && init?.body instanceof FormData;
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     headers: {
-      'content-type': 'application/json',
+      ...(isForm ? {} : { 'content-type': 'application/json' }),
       ...(init?.headers ?? {}),
     },
   });
@@ -94,6 +103,34 @@ export const api = {
     }),
   deleteBook: (token: string, id: number) =>
     request<void>(`/books/${id}`, {
+      method: 'DELETE',
+      headers: { authorization: `Bearer ${token}` },
+    }),
+  uploadCover: (token: string, id: number, file: File) => {
+    const body = new FormData();
+    body.append('cover', file);
+    return request<Book>(`/books/${id}/cover`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body,
+    });
+  },
+  uploadPdf: (token: string, id: number, file: File) => {
+    const body = new FormData();
+    body.append('pdf', file);
+    return request<Book>(`/books/${id}/pdf`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body,
+    });
+  },
+  removeCover: (token: string, id: number) =>
+    request<Book>(`/books/${id}/cover`, {
+      method: 'DELETE',
+      headers: { authorization: `Bearer ${token}` },
+    }),
+  removePdf: (token: string, id: number) =>
+    request<Book>(`/books/${id}/pdf`, {
       method: 'DELETE',
       headers: { authorization: `Bearer ${token}` },
     }),
