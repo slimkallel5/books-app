@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { LEVELS, LOCALES, ORDER_STATUSES, SORTS } from './constants';
+import { SLUG_PATTERN, SLUG_RULE_MESSAGE } from './slug';
 
 export const localeSchema = z.enum(LOCALES);
 export const levelSchema = z.enum(LEVELS);
@@ -128,7 +129,7 @@ export const adminUserSchema = z.object({
 export type AdminUser = z.infer<typeof adminUserSchema>;
 
 export const bookUpsertSchema = z.object({
-  slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/),
+  slug: z.string().trim().min(1).max(120).regex(SLUG_PATTERN, SLUG_RULE_MESSAGE),
   title: z.string().trim().min(1).max(200),
   level: levelSchema,
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/),

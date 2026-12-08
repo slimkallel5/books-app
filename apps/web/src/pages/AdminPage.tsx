@@ -18,7 +18,7 @@ import {
   type OrderStatus,
 } from '@maktaba/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError } from '../lib/api';
+import { api, ApiError, type ApiErrorDetails } from '../lib/api';
 import { useAuth, useToasts } from '../lib/store';
 import { useI18n } from '../lib/i18n';
 import { EASE_OUT } from '../lib/motion';
@@ -50,6 +50,7 @@ export function AdminPage() {
   const [form, setForm] = useState<BookFormState>(EMPTY_BOOK_FORM);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<ApiErrorDetails | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const [bookQuery, setBookQuery] = useState('');
@@ -124,6 +125,7 @@ export function AdminPage() {
       pdfFile: null,
     });
     setError(null);
+    setFieldErrors(null);
     setTab('catalogue');
   };
 
@@ -131,6 +133,7 @@ export function AdminPage() {
     setEditingId(null);
     setForm(EMPTY_BOOK_FORM);
     setError(null);
+    setFieldErrors(null);
   };
 
   const newBook = () => {
@@ -142,6 +145,7 @@ export function AdminPage() {
     e.preventDefault();
     if (!token) return;
     setError(null);
+    setFieldErrors(null);
     setBusy(true);
     const payload = {
       slug: form.slug,
@@ -178,7 +182,12 @@ export function AdminPage() {
           pdfUrl: saved!.pdfUrl,
         }));
       }
-      setError(err instanceof ApiError ? err.message : t('error'));
+      if (err instanceof ApiError) {
+        setFieldErrors(err.details ?? null);
+        setError(err.describe());
+      } else {
+        setError(t('error'));
+      }
     } finally {
       setBusy(false);
     }
@@ -354,6 +363,7 @@ export function AdminPage() {
                 editingId={editingId}
                 busy={busy}
                 error={error}
+                fieldErrors={fieldErrors}
                 confirmingId={confirmingId}
                 onConfirmingId={setConfirmingId}
                 onSubmit={submit}

@@ -22,6 +22,10 @@ components and animations of the source template `Maktaba – The Digital Librar
   (`round(price_millimes * (100 - discount_pct) / 100.0)`), matching the API's `finalPriceMillimes`.
 - Auth login returns `{ token, user }` (not `accessToken`). Admin-only routes require `requireAuth` + `requireAdmin`.
 - Order list items expose `name` and `totalMillimes` (not `customerName`/`totalDisplay`).
+- Validation failures return `400` with `error.details` shaped `{ field: [messages] }`
+  (`formatZodError`). The web `ApiError` keeps that payload in `details` and `describe()`
+  flattens it into one line; the admin book form renders each message under its field.
+  Book slugs must match `SLUG_PATTERN` — the form derives/normalises them with `slugify`.
 - Seed: categories `g1`–`g6`; book slugs `maths-1`…`maths-6`, `language-1`…`language-6`;
   coupons `MAKTABA15` (15%), `WELCOME10` (10%); `FEATURED_INDICES = [10,0,8,4]`.
 - Env loaded by `apps/api/src/config/env.ts` from the repo-root `.env` (path `../../../../.env`).

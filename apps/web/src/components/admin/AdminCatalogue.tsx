@@ -17,9 +17,9 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { formatMoney, LEVELS, type Book, type Level } from '@maktaba/shared';
+import { formatMoney, LEVELS, slugify, type Book, type Level } from '@maktaba/shared';
 import { useI18n } from '../../lib/i18n';
-import { assetUrl } from '../../lib/api';
+import { assetUrl, type ApiErrorDetails } from '../../lib/api';
 import { stockTone } from '../../lib/stock';
 import { BookCover } from '../BookCover';
 import type { BookFormState } from './types';
@@ -37,6 +37,7 @@ interface Props {
   editingId: number | null;
   busy: boolean;
   error: string | null;
+  fieldErrors: ApiErrorDetails | null;
   confirmingId: number | null;
   onConfirmingId: (id: number | null) => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -58,6 +59,7 @@ export function AdminCatalogue({
   editingId,
   busy,
   error,
+  fieldErrors,
   confirmingId,
   onConfirmingId,
   onSubmit,
@@ -84,6 +86,17 @@ export function AdminCatalogue({
   }, [localCover]);
   const previewCover = localCover ?? form.coverUrl;
   const pdfHref = assetUrl(form.pdfUrl);
+
+  const errorFor = (field: string) => fieldErrors?.[field]?.join(' ');
+
+  const changeTitle = (value: string) => {
+    const next = { ...form, title: value };
+    // Only follow the title while the slug is still the auto-generated one.
+    if (!editingId && (!form.slug || form.slug === slugify(form.title))) {
+      next.slug = slugify(value);
+    }
+    onFormChange(next);
+  };
 
   const startNew = () => {
     onCancel();
@@ -321,9 +334,10 @@ export function AdminCatalogue({
               id="book-title"
               ref={titleRef}
               value={form.title}
-              onChange={(e) => onFormChange({ ...form, title: e.target.value })}
+              onChange={(e) => changeTitle(e.target.value)}
               required
             />
+            <FieldError message={errorFor('title')} />
           </div>
 
           <div className="field">
@@ -331,10 +345,15 @@ export function AdminCatalogue({
             <input
               id="book-slug"
               value={form.slug}
-              onChange={(e) => onFormChange({ ...form, slug: e.target.value })}
+              onChange={(e) =>
+                onFormChange({ ...form, slug: slugify(e.target.value, { trim: false }) })
+              }
               required
               pattern="[a-z0-9-]+"
+              title="Lowercase letters, digits and dashes"
             />
+            <small className="asset-hint">Lowercase letters, digits and dashes.</small>
+            <FieldError message={errorFor('slug')} />
           </div>
 
           <div className="field">
@@ -353,6 +372,7 @@ export function AdminCatalogue({
                 </option>
               ))}
             </select>
+            <FieldError message={errorFor('level')} />
           </div>
 
           <div className="field">
@@ -369,6 +389,7 @@ export function AdminCatalogue({
               onChange={(e) => onFormChange({ ...form, price: Number(e.target.value) })}
               required
             />
+            <FieldError message={errorFor('priceMillimes')} />
           </div>
 
           <div className="field">
@@ -381,6 +402,7 @@ export function AdminCatalogue({
               value={form.discountPct}
               onChange={(e) => onFormChange({ ...form, discountPct: Number(e.target.value) })}
             />
+            <FieldError message={errorFor('discountPct')} />
           </div>
 
           <div className="field">
@@ -395,6 +417,7 @@ export function AdminCatalogue({
               value={form.stock}
               onChange={(e) => onFormChange({ ...form, stock: Number(e.target.value) })}
             />
+            <FieldError message={errorFor('stock')} />
           </div>
 
           <div className="field">
@@ -408,6 +431,7 @@ export function AdminCatalogue({
               value={form.color}
               onChange={(e) => onFormChange({ ...form, color: e.target.value })}
             />
+            <FieldError message={errorFor('color')} />
           </div>
 
           <div className="field span-2">
@@ -489,6 +513,7 @@ export function AdminCatalogue({
               value={form.description}
               onChange={(e) => onFormChange({ ...form, description: e.target.value })}
             />
+            <FieldError message={errorFor('description')} />
           </div>
 
           <div className="field">
@@ -501,6 +526,7 @@ export function AdminCatalogue({
               value={form.spineW}
               onChange={(e) => onFormChange({ ...form, spineW: Number(e.target.value) })}
             />
+            <FieldError message={errorFor('spineW')} />
           </div>
 
           <div className="field">
@@ -513,6 +539,7 @@ export function AdminCatalogue({
               value={form.spineH}
               onChange={(e) => onFormChange({ ...form, spineH: Number(e.target.value) })}
             />
+            <FieldError message={errorFor('spineH')} />
           </div>
         </div>
 
@@ -544,6 +571,15 @@ export function AdminCatalogue({
         </div>
       </form>
     </div>
+  );
+}
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <small className="field-error" role="alert">
+      {message}
+    </small>
   );
 }
 
