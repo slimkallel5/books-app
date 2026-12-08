@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@maktaba/ui-tokens/tokens.css';
 import '@maktaba/ui-tokens/styles.css';
 import { App } from './App';
+import { setUnauthorizedHandler } from './lib/api';
+import { useAuth } from './lib/store';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -14,6 +16,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+setUnauthorizedHandler(() => useAuth.getState().logout());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

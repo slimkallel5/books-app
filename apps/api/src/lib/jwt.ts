@@ -23,6 +23,11 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
   return jwt.verify(token, env.JWT_SECRET) as unknown as AccessTokenPayload;
 }
 
+/** Distinguish a token that merely timed out from one that never verified. */
+export function isTokenExpiredError(err: unknown): boolean {
+  return err instanceof jwt.TokenExpiredError;
+}
+
 export function signRefreshToken(user: AdminUser): string {
   return jwt.sign({ sub: user.id, typ: 'refresh' }, env.JWT_SECRET, {
     expiresIn: env.JWT_REFRESH_TTL,
