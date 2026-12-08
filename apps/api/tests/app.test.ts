@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { removeUpload } from '../src/lib/uploads.js';
 
 const app = createApp();
 
@@ -216,5 +217,78 @@ describe('auth', () => {
     const res = await request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${token}`);
     expect(res.status).toBe(200);
     expect(res.body.user.role).toBe('admin');
+  });
+});
+
+
+describe('book assets', () => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2n2kAAAAASUVORK5CYII=',
+    'base64',
+  );
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n', 'ascii');
+  const uploaded: string[] = [];
+
+  afterAll(async () => {
+    await Promise.all(uploaded.map((url) => removeUpload(url)));
+  });
+
+  it('requires authentication to upload a cover', async () => {
+    const res = await request(app)
+      .post('/api/v1/books/1/cover')
+      .attach('cover', png, { filename: 'cover.png', contentType: 'image/png' });
+    expect(res.status).toBe(401);
+  });
+
+  it('uploads a cover and serves it statically', async () => {
+    const token = await adminToken();
+    const res = await request(app)
+      .post('/api/v1/books/1/cover')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('cover', png, { filename: 'cover.png', contentType: 'image/png' });
+    expect(res.status).toBe(200);
+    expect(res.body.coverUrl).toMatch(/^\/uploads\/covers\//);
+    uploaded.push(res.body.coverUrl);
+
+    const asset = await request(app).get(res.body.coverUrl);
+    expect(asset.status).toBe(200);
+    expect(asset.headers['content-type']).toContain('image/png');
+  });
+
+  it('rejects a file whose bytes do not match its declared image type', async () => {
+    const token = await adminToken();
+    const res = await request(app)
+      .post('/api/v1/books/1/cover')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('cover', Buffer.from('not an image'), {
+        filename: 'fake.png',
+        contentType: 'image/png',
+      });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BAD_REQUEST');
+  });
+
+  it('uploads an A3 PDF and exposes its URL', async () => {
+    const token = await adminToken();
+    const res = await request(app)
+      .post('/api/v1/books/1/pdf')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('pdf', pdf, { filename: 'book.pdf', contentType: 'application/pdf' });
+    expect(res.status).toBe(200);
+    expect(res.body.pdfUrl).toMatch(/^\/uploads\/pdfs\//);
+    uploaded.push(res.body.pdfUrl);
+
+    const asset = await request(app).get(res.body.pdfUrl);
+    expect(asset.status).toBe(200);
+    expect(asset.headers['content-type']).toContain('application/pdf');
+  });
+
+  it('removes the cover and clears the column', async () => {
+    const token = await adminToken();
+    const res = await request(app)
+      .delete('/api/v1/books/1/cover')
+      .set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.coverUrl).toBeNull();
   });
 });

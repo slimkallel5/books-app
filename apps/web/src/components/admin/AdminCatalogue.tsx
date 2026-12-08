@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import {
   Check,
+  ExternalLink,
+  FileText,
   GraduationCap,
   Image,
   Layers,
@@ -12,11 +14,14 @@ import {
   Sparkles,
   Star,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import { formatMoney, LEVELS, type Book, type Level } from '@maktaba/shared';
 import { useI18n } from '../../lib/i18n';
+import { assetUrl } from '../../lib/api';
 import { stockTone } from '../../lib/stock';
+import { BookCover } from '../BookCover';
 import type { BookFormState } from './types';
 
 interface Props {
@@ -70,6 +75,15 @@ export function AdminCatalogue({
 
   const finalPrice = Math.round((form.price * 1000 * (100 - form.discountPct)) / 100);
   const tone = useMemo(() => stockTone(form.stock), [form.stock]);
+  const localCover = useMemo(
+    () => (form.coverFile ? URL.createObjectURL(form.coverFile) : null),
+    [form.coverFile],
+  );
+  useEffect(() => () => {
+    if (localCover) URL.revokeObjectURL(localCover);
+  }, [localCover]);
+  const previewCover = localCover ?? form.coverUrl;
+  const pdfHref = assetUrl(form.pdfUrl);
 
   const startNew = () => {
     onCancel();
@@ -279,8 +293,13 @@ export function AdminCatalogue({
         </div>
 
         <div className="book-preview">
-          <div className="mini" style={{ ['--c' as string]: form.color }} aria-hidden="true">
-            {form.title || '—'}
+          <div className="preview-cover" aria-hidden="true">
+            <BookCover
+              title={form.title || '—'}
+              color={form.color}
+              levelLabel={level(form.level)}
+              coverUrl={previewCover}
+            />
           </div>
           <div>
             <b>{form.title || '—'}</b>
@@ -389,6 +408,78 @@ export function AdminCatalogue({
               value={form.color}
               onChange={(e) => onFormChange({ ...form, color: e.target.value })}
             />
+          </div>
+
+          <div className="field span-2">
+            <label htmlFor="book-cover-file">
+              <Image size={13} aria-hidden="true" />
+              {t('coverImage')}
+            </label>
+            <div className="asset-upload">
+              <label className="file-pick" htmlFor="book-cover-file">
+                <Upload size={15} aria-hidden="true" />
+                <span>{form.coverFile?.name ?? t('chooseImage')}</span>
+                <input
+                  key={form.coverFile ? 'cover-set' : 'cover-empty'}
+                  id="book-cover-file"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                  onChange={(e) =>
+                    onFormChange({ ...form, coverFile: e.target.files?.[0] ?? null })
+                  }
+                />
+              </label>
+              {form.coverFile && (
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => onFormChange({ ...form, coverFile: null })}
+                >
+                  <X size={13} aria-hidden="true" />
+                  {t('removeFile')}
+                </button>
+              )}
+            </div>
+            <small className="asset-hint">{t('uploadHint')}</small>
+          </div>
+
+          <div className="field span-2">
+            <label htmlFor="book-pdf-file">
+              <FileText size={13} aria-hidden="true" />
+              {t('bookPdf')}
+            </label>
+            <div className="asset-upload">
+              <label className="file-pick" htmlFor="book-pdf-file">
+                <Upload size={15} aria-hidden="true" />
+                <span>{form.pdfFile?.name ?? t('choosePdf')}</span>
+                <input
+                  key={form.pdfFile ? 'pdf-set' : 'pdf-empty'}
+                  id="book-pdf-file"
+                  type="file"
+                  accept="application/pdf"
+                  onChange={(e) =>
+                    onFormChange({ ...form, pdfFile: e.target.files?.[0] ?? null })
+                  }
+                />
+              </label>
+              {form.pdfFile && (
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => onFormChange({ ...form, pdfFile: null })}
+                >
+                  <X size={13} aria-hidden="true" />
+                  {t('removeFile')}
+                </button>
+              )}
+              {pdfHref && !form.pdfFile && (
+                <a className="asset-link" href={pdfHref} target="_blank" rel="noreferrer">
+                  <ExternalLink size={13} aria-hidden="true" />
+                  {t('viewPdf')}
+                </a>
+              )}
+            </div>
+            <small className="asset-hint">{t('uploadHint')}</small>
           </div>
 
           <div className="field span-2">

@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { BookOpen } from 'lucide-react';
+import { assetUrl } from '../lib/api';
 
 interface Props {
   title: string;
@@ -12,12 +14,17 @@ interface Props {
  * cover (spine, page block and foil emblem) when no cover image is available.
  */
 export function BookCover({ title, color, levelLabel, coverUrl }: Props) {
+  const art = assetUrl(coverUrl);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => setFailed(false), [art]);
+
   return (
     <span className="book3d" style={{ ['--c' as string]: color }} aria-hidden="true">
       <span className="book3d-back" />
       <span className="book3d-cover">
-        {coverUrl ? (
-          <img className="book3d-art" src={coverUrl} alt="" loading="lazy" />
+        {art && !failed ? (
+          <img className="book3d-art" src={art} alt="" loading="lazy" onError={() => setFailed(true)} />
         ) : (
           <>
             {levelLabel && <span className="book3d-level">{levelLabel}</span>}
