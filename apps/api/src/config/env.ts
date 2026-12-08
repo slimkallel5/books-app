@@ -19,7 +19,7 @@ const envSchema = z.object({
     .string()
     .default('http://localhost:5173,http://localhost:8081,http://localhost:19006'),
   JWT_SECRET: z.string().min(8).default('change-me-in-production'),
-  JWT_ACCESS_TTL: z.coerce.number().int().default(900),
+  JWT_ACCESS_TTL: z.coerce.number().int().default(43200),
   JWT_REFRESH_TTL: z.coerce.number().int().default(604800),
   ADMIN_EMAIL: z.string().email().default('admin@maktaba.local'),
   ADMIN_PASSWORD: z.string().min(6).default('admin12345'),

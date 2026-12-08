@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
+import jwt from 'jsonwebtoken';
 import { createApp } from '../src/app.js';
+import { env } from '../src/config/env.js';
 import { removeUpload } from '../src/lib/uploads.js';
 
 const app = createApp();
@@ -210,6 +212,25 @@ describe('auth', () => {
       .post('/api/v1/auth/login')
       .send({ email: 'admin@maktaba.local', password: 'wrong-password' });
     expect(res.status).toBe(401);
+  });
+
+  it('flags an expired token with TOKEN_EXPIRED', async () => {
+    const expired = jwt.sign(
+      { sub: 1, email: 'admin@maktaba.local', role: 'admin', name: 'Maktaba Admin' },
+      env.JWT_SECRET,
+      { expiresIn: -60 },
+    );
+    const res = await request(app).get('/api/v1/orders').set('Authorization', `Bearer ${expired}`);
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('TOKEN_EXPIRED');
+  });
+
+  it('flags a tampered token with TOKEN_INVALID', async () => {
+    const res = await request(app)
+      .get('/api/v1/orders')
+      .set('Authorization', 'Bearer not-a-jwt');
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('TOKEN_INVALID');
   });
 
   it('returns the current admin from /auth/me', async () => {

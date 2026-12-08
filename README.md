@@ -82,7 +82,7 @@ npm run db:reset     # drop all app tables, re-migrate (keeps the database)
 | `TEST_DATABASE_URL` | PostgreSQL database used by the API tests |
 | `PORT` | API port (default `4000`) |
 | `CORS_ORIGINS` | Comma-separated allowed origins (web + Expo dev ports) |
-| `JWT_SECRET`, `JWT_ACCESS_TTL` | Admin token signing / lifetime |
+| `JWT_SECRET`, `JWT_ACCESS_TTL` | Admin token signing / lifetime in seconds (default `43200`, 12 h) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seeded admin credentials |
 | `VITE_API_URL` | Base URL the web app calls (default `/api/v1`) |
 

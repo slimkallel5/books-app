@@ -66,6 +66,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
 
+  // A rejected token ends the session; without this every admin call keeps
+  // failing with a bare 401 and the user has no way back to the login form.
+  if (res.status === 401 && sendsToken(init?.headers)) unauthorizedHandler?.();
+
   if (!res.ok) {
     let code = 'HTTP_ERROR';
     let message = `Request failed with status ${res.status}`;
@@ -158,3 +162,37 @@ export const api = {
       headers: { authorization: `Bearer ${token}` },
     }),
 };
+
+let unauthorizedHandler: (() => void) | null = null;
+
+/** Called when a request that carried a token is rejected with 401. */
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler;
+}
+
+function sendsToken(headers: HeadersInit | undefined): boolean {
+  if (!headers) return false;
+  if (headers instanceof Headers) return headers.has('authorization');
+  if (Array.isArray(headers)) return headers.some(([key]) => key.toLowerCase() === 'authorization');
+  return Object.keys(headers).some((key) => key.toLowerCase() === 'authorization');
+}
+
+/** The token's `exp` claim in epoch milliseconds, or null when undecodable. */
+export function tokenExpiresAt(token: string): number | null {
+  const payload = token.split('.')[1];
+  if (!payload) return null;
+  try {
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const claims = JSON.parse(atob(padded)) as { exp?: unknown };
+    return typeof claims.exp === 'number' ? claims.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A malformed or past-expiry token can never authenticate again. */
+export function isTokenExpired(token: string): boolean {
+  const expiresAt = tokenExpiresAt(token);
+  return expiresAt === null || expiresAt <= Date.now();
+}

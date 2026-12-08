@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { verifyAccessToken, type AccessTokenPayload } from '../lib/jwt.js';
+import { isTokenExpiredError, verifyAccessToken, type AccessTokenPayload } from '../lib/jwt.js';
 import { forbidden, unauthorized } from '../lib/errors.js';
 
 declare global {
@@ -17,8 +17,14 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
   try {
     req.user = verifyAccessToken(header.slice(7));
     next();
-  } catch {
-    next(unauthorized('Invalid or expired token'));
+  } catch (err) {
+    // `TOKEN_EXPIRED` lets the client drop the stale session and ask for a
+    // fresh sign-in instead of retrying the same request forever.
+    next(
+      isTokenExpiredError(err)
+        ? unauthorized('Session expired, please sign in again', 'TOKEN_EXPIRED')
+        : unauthorized('Invalid token', 'TOKEN_INVALID'),
+    );
   }
 }
 
