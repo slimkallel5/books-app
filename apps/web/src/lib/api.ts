@@ -17,14 +17,35 @@ export interface Paginated<T> {
   totalPages: number;
 }
 
+export type ApiErrorDetails = Record<string, string[]>;
+
 export class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,
     message: string,
+    public details?: ApiErrorDetails,
   ) {
     super(message);
   }
+
+  /** Human readable one-liner for the error, including per-field details. */
+  describe(): string {
+    const lines = Object.entries(this.details ?? {}).flatMap(([field, messages]) =>
+      messages.map((message) => (field === '_' ? message : `${field}: ${message}`)),
+    );
+    return lines.length ? `${this.message} — ${lines.join(' · ')}` : this.message;
+  }
+}
+
+/** Keep only a `{ field: string[] }` shaped `details` payload. */
+function fieldErrors(details: unknown): ApiErrorDetails | undefined {
+  if (!details || typeof details !== 'object' || Array.isArray(details)) return undefined;
+  const out: ApiErrorDetails = {};
+  for (const [field, messages] of Object.entries(details as Record<string, unknown>)) {
+    if (Array.isArray(messages) && messages.length) out[field] = messages.map(String);
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /** Turn an API-relative asset path (e.g. `/uploads/covers/x.png`) into a URL. */
@@ -48,14 +69,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let code = 'HTTP_ERROR';
     let message = `Request failed with status ${res.status}`;
+    let details: ApiErrorDetails | undefined;
     try {
       const body = await res.json();
       code = body?.error?.code ?? code;
       message = body?.error?.message ?? message;
+      details = fieldErrors(body?.error?.details);
     } catch {
       /* non-JSON error body */
     }
-    throw new ApiError(res.status, code, message);
+    throw new ApiError(res.status, code, message, details);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
