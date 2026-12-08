@@ -30,6 +30,9 @@ import { EMPTY_BOOK_FORM, type BookFormState } from '../components/admin/types';
 
 type Tab = 'overview' | 'catalogue' | 'orders';
 
+/** A 401 already dropped the session; the route guard sends the user to /admin/login. */
+const isAuthError = (err: unknown) => err instanceof ApiError && err.status === 401;
+
 const TABS: { id: Tab; labelKey: 'overview' | 'catalogue' | 'orders'; Icon: typeof LayoutDashboard }[] =
   [
     { id: 'overview', labelKey: 'overview', Icon: LayoutDashboard },
@@ -182,6 +185,7 @@ export function AdminPage() {
           pdfUrl: saved!.pdfUrl,
         }));
       }
+      if (isAuthError(err)) return;
       if (err instanceof ApiError) {
         setFieldErrors(err.details ?? null);
         setError(err.describe());
@@ -201,6 +205,7 @@ export function AdminPage() {
       if (editingId === id) cancelEdit();
       invalidate();
     } catch (err) {
+      if (isAuthError(err)) return;
       pushToast(err instanceof ApiError ? err.message : t('error'), 'error');
     } finally {
       setConfirmingId(null);
@@ -307,28 +312,33 @@ export function AdminPage() {
           </div>
         )}
 
-        {(booksQuery.isError || ordersQuery.isError) && (
-          <div className="panel">
-            <div className="panel-body" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <span className="err" role="alert">
-                <AlertTriangle size={15} aria-hidden="true" />
-                {t('error')}
-              </span>
-              <button
-                className="ghost"
-                onClick={() => {
-                  void booksQuery.refetch();
-                  void ordersQuery.refetch();
-                }}
+        {(booksQuery.isError || ordersQuery.isError) &&
+          !isAuthError(booksQuery.error) &&
+          !isAuthError(ordersQuery.error) && (
+            <div className="panel">
+              <div
+                className="panel-body"
+                style={{ display: 'flex', gap: 12, alignItems: 'center' }}
               >
-                {t('retry')}
-              </button>
-              <button className="ghost" onClick={logout}>
-                {t('logout')}
-              </button>
+                <span className="err" role="alert">
+                  <AlertTriangle size={15} aria-hidden="true" />
+                  {t('error')}
+                </span>
+                <button
+                  className="ghost"
+                  onClick={() => {
+                    void booksQuery.refetch();
+                    void ordersQuery.refetch();
+                  }}
+                >
+                  {t('retry')}
+                </button>
+                <button className="ghost" onClick={logout}>
+                  {t('logout')}
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

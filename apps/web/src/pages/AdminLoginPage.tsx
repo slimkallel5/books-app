@@ -21,7 +21,6 @@ export function AdminLoginPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const setAuth = useAuth((s) => s.setAuth);
-  const sessionExpired = useAuth((s) => s.sessionExpired);
   const [email, setEmail] = useState('admin@maktaba.local');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -112,18 +111,6 @@ export function AdminLoginPage() {
               </button>
             </div>
           </div>
-
-          {sessionExpired && !error && (
-            <motion.span
-              className="err"
-              role="status"
-              initial={{ opacity: 0, x: -6 }}
-              animate={{ opacity: 1, x: 0 }}
-            >
-              <AlertTriangle size={15} aria-hidden="true" />
-              {t('sessionExpired')}
-            </motion.span>
-          )}
 
           {error && (
             <motion.span

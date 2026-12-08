@@ -91,7 +91,6 @@ export interface Messages {
   overview: string;
   backToStore: string;
   signInSubtitle: string;
-  sessionExpired: string;
   showPassword: string;
   hidePassword: string;
   recentOrders: string;
@@ -221,7 +220,6 @@ const en: Messages = {
   overview: 'Overview',
   backToStore: 'Back to store',
   signInSubtitle: 'Sign in to manage the catalogue and orders.',
-  sessionExpired: 'Your session expired. Please sign in again.',
   showPassword: 'Show password',
   hidePassword: 'Hide password',
   recentOrders: 'Recent orders',
@@ -351,7 +349,6 @@ const fr: Messages = {
   overview: 'Vue d’ensemble',
   backToStore: 'Retour à la boutique',
   signInSubtitle: 'Connectez-vous pour gérer le catalogue et les commandes.',
-  sessionExpired: 'Votre session a expiré. Veuillez vous reconnecter.',
   showPassword: 'Afficher le mot de passe',
   hidePassword: 'Masquer le mot de passe',
   recentOrders: 'Commandes récentes',
@@ -481,7 +478,6 @@ const ar: Messages = {
   overview: 'نظرة عامة',
   backToStore: 'العودة إلى المتجر',
   signInSubtitle: 'سجّل الدخول لإدارة الكتالوج والطلبات.',
-  sessionExpired: 'انتهت صلاحية جلستك. يرجى تسجيل الدخول من جديد.',
   showPassword: 'إظهار كلمة المرور',
   hidePassword: 'إخفاء كلمة المرور',
   recentOrders: 'أحدث الطلبات',

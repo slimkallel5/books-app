@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { isTokenExpired, setUnauthorizedHandler, tokenExpiresAt, api } from './api';
-import { useAuth, useUi } from './store';
-import { AdminLoginPage } from '../pages/AdminLoginPage';
+import { useAuth } from './store';
+import { RequireAdmin } from '../App';
 
 const b64url = (value: object) =>
   btoa(JSON.stringify(value)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -11,6 +11,9 @@ const b64url = (value: object) =>
 /** Minimal JWT-shaped string: only the payload matters to the client. */
 const tokenWithExp = (expSeconds: number) =>
   `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url({ sub: 1, exp: expSeconds })}.signature`;
+
+const inOneHour = () => Math.floor(Date.now() / 1000) + 3600;
+const oneHourAgo = () => Math.floor(Date.now() / 1000) - 3600;
 
 const respondWith = (body: unknown, status: number) =>
   vi.stubGlobal(
@@ -27,27 +30,32 @@ afterEach(() => {
   setUnauthorizedHandler(null);
 });
 
+beforeEach(() => {
+  useAuth.setState({ token: null, user: null });
+});
+
 describe('token expiry', () => {
   it('reads the exp claim in milliseconds', () => {
     expect(tokenExpiresAt(tokenWithExp(1_800_000_000))).toBe(1_800_000_000_000);
   });
 
   it('treats a past exp and an undecodable token as expired', () => {
-    expect(isTokenExpired(tokenWithExp(Math.floor(Date.now() / 1000) - 60))).toBe(true);
-    expect(isTokenExpired(tokenWithExp(Math.floor(Date.now() / 1000) + 60))).toBe(false);
+    expect(isTokenExpired(tokenWithExp(oneHourAgo()))).toBe(true);
+    expect(isTokenExpired(tokenWithExp(inOneHour()))).toBe(false);
     expect(isTokenExpired('not-a-jwt')).toBe(true);
   });
 });
 
 describe('401 handling', () => {
-  it('ends the session when an authenticated request is rejected', async () => {
+  it('drops the session when an authenticated request is rejected', async () => {
     respondWith(unauthorized, 401);
-    const handler = vi.fn();
-    setUnauthorizedHandler(handler);
+    setUnauthorizedHandler(() => useAuth.getState().logout());
+    useAuth.getState().setAuth('stale-token', { id: 1, email: 'admin@maktaba.local', name: 'A' });
 
     await api.listOrders('stale-token').catch(() => {});
 
-    expect(handler).toHaveBeenCalledTimes(1);
+    expect(useAuth.getState().token).toBeNull();
+    expect(useAuth.getState().user).toBeNull();
   });
 
   it('leaves the session alone when a sign-in attempt is rejected', async () => {
@@ -61,55 +69,65 @@ describe('401 handling', () => {
   });
 });
 
-describe('auth store', () => {
-  beforeEach(() => {
-    useAuth.setState({ token: null, user: null, sessionExpired: false });
-  });
-
-  it('clears the token and flags the session as expired', () => {
-    useAuth.getState().setAuth('token', { id: 1, email: 'admin@maktaba.local', name: 'Admin' });
-
-    useAuth.getState().expireSession();
-
-    expect(useAuth.getState()).toMatchObject({ token: null, user: null, sessionExpired: true });
-  });
-
-  it('clears the flag on a new sign-in and on logout', () => {
-    useAuth.getState().expireSession();
-    useAuth.getState().setAuth('token', { id: 1, email: 'admin@maktaba.local', name: 'Admin' });
-    expect(useAuth.getState().sessionExpired).toBe(false);
-
-    useAuth.getState().expireSession();
-    useAuth.getState().logout();
-    expect(useAuth.getState().sessionExpired).toBe(false);
-  });
-});
-
-describe('login page', () => {
-  beforeEach(() => {
-    useUi.setState({ locale: 'en' });
-    useAuth.setState({ token: null, user: null, sessionExpired: false });
-  });
-
-  it('explains an expired session', () => {
-    useAuth.setState({ sessionExpired: true });
-
+describe('admin route guard', () => {
+  const renderAdmin = () =>
     render(
-      <MemoryRouter>
-        <AdminLoginPage />
+      <MemoryRouter initialEntries={['/admin']}>
+        <Routes>
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <p>dashboard</p>
+              </RequireAdmin>
+            }
+          />
+          <Route path="/admin/login" element={<p>login page</p>} />
+        </Routes>
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Your session expired. Please sign in again.')).toBeInTheDocument();
+  it('sends an expired session back to the login page', () => {
+    useAuth.getState().setAuth(tokenWithExp(oneHourAgo()), {
+      id: 1,
+      email: 'admin@maktaba.local',
+      name: 'A',
+    });
+
+    renderAdmin();
+
+    expect(screen.getByText('login page')).toBeInTheDocument();
+    expect(screen.queryByText('dashboard')).not.toBeInTheDocument();
+    expect(useAuth.getState().token).toBeNull();
   });
 
-  it('stays quiet after a deliberate sign-out', () => {
-    render(
-      <MemoryRouter>
-        <AdminLoginPage />
-      </MemoryRouter>,
-    );
+  it('keeps a valid session on the dashboard', () => {
+    useAuth.getState().setAuth(tokenWithExp(inOneHour()), {
+      id: 1,
+      email: 'admin@maktaba.local',
+      name: 'A',
+    });
 
-    expect(screen.queryByText(/session expired/i)).not.toBeInTheDocument();
+    renderAdmin();
+
+    expect(screen.getByText('dashboard')).toBeInTheDocument();
+  });
+
+  it('shows no error message when the session is dropped', async () => {
+    respondWith(unauthorized, 401);
+    setUnauthorizedHandler(() => useAuth.getState().logout());
+    useAuth.getState().setAuth(tokenWithExp(inOneHour()), {
+      id: 1,
+      email: 'admin@maktaba.local',
+      name: 'A',
+    });
+
+    renderAdmin();
+    await act(async () => {
+      await api.listOrders('stale-token').catch(() => {});
+    });
+
+    await waitFor(() => expect(screen.getByText('login page')).toBeInTheDocument());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

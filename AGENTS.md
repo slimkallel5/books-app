@@ -24,8 +24,8 @@ components and animations of the source template `Maktaba – The Digital Librar
 - Access tokens last `JWT_ACCESS_TTL` seconds (default `43200` = 12 h; there is no refresh
   endpoint yet). `requireAuth` answers `401` with `TOKEN_EXPIRED` or `TOKEN_INVALID`; the web
   client drops the stored session on any authenticated `401` (`setUnauthorizedHandler` in
-  `main.tsx`), `RequireAdmin` also rejects a token whose `exp` already passed, and the login
-  page explains the expired session via `sessionExpired`.
+  `main.tsx`) and `RequireAdmin` rejects a token whose `exp` already passed; both land on
+  `/admin/login` with no error banner, so auth failures must never be rendered as errors.
 - Order list items expose `name` and `totalMillimes` (not `customerName`/`totalDisplay`).
 - Validation failures return `400` with `error.details` shaped `{ field: [messages] }`
   (`formatZodError`). The web `ApiError` keeps that payload in `details` and `describe()`

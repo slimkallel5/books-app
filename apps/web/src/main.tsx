@@ -17,7 +17,7 @@ const queryClient = new QueryClient({
   },
 });
 
-setUnauthorizedHandler(() => useAuth.getState().expireSession());
+setUnauthorizedHandler(() => useAuth.getState().logout());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

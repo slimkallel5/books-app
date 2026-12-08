@@ -16,16 +16,16 @@ import { isTokenExpired } from './lib/api';
 import { useThemeEffect } from './lib/theme';
 import { useI18n } from './lib/i18n';
 
-function RequireAdmin({ children }: { children: React.ReactNode }) {
+export function RequireAdmin({ children }: { children: React.ReactNode }) {
   const token = useAuth((s) => s.token);
-  const expireSession = useAuth((s) => s.expireSession);
+  const logout = useAuth((s) => s.logout);
   const expired = token ? isTokenExpired(token) : false;
 
   // A token restored from storage can already be past its `exp`, so the session
   // is dropped before the dashboard renders with a token the API will refuse.
   useEffect(() => {
-    if (expired) expireSession();
-  }, [expired, expireSession]);
+    if (expired) logout();
+  }, [expired, logout]);
 
   if (!token || expired) return <Navigate to="/admin/login" replace />;
   return <>{children}</>;

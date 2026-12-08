@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cartCount, cartSubtotal, useAuth, useCart } from './store';
+import { cartCount, cartSubtotal, useCart } from './store';
 
 const book = (id: number, price: number) =>
   ({
@@ -53,29 +53,5 @@ describe('cart store', () => {
     const lines = useCart.getState().lines;
     expect(cartCount(lines)).toBe(3);
     expect(cartSubtotal(lines)).toBe(25000);
-  });
-});
-
-describe('auth store', () => {
-  beforeEach(() => {
-    useAuth.setState({ token: null, user: null, sessionExpired: false });
-  });
-
-  it('clears the token and flags the session as expired', () => {
-    useAuth.getState().setAuth('token', { id: 1, email: 'admin@maktaba.local', name: 'Admin' });
-
-    useAuth.getState().expireSession();
-
-    expect(useAuth.getState()).toMatchObject({ token: null, user: null, sessionExpired: true });
-  });
-
-  it('clears the flag on a new sign-in and on logout', () => {
-    useAuth.getState().expireSession();
-    useAuth.getState().setAuth('token', { id: 1, email: 'admin@maktaba.local', name: 'Admin' });
-    expect(useAuth.getState().sessionExpired).toBe(false);
-
-    useAuth.getState().expireSession();
-    useAuth.getState().logout();
-    expect(useAuth.getState().sessionExpired).toBe(false);
   });
 });

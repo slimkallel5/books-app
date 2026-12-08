@@ -132,11 +132,8 @@ export const useUi = create<UiState>()(
 interface AuthState {
   token: string | null;
   user: { id: number; email: string; name: string } | null;
-  /** True when the API rejected the stored token, so the login page can explain. */
-  sessionExpired: boolean;
   setAuth: (token: string, user: { id: number; email: string; name: string }) => void;
   logout: () => void;
-  expireSession: () => void;
 }
 
 export const useAuth = create<AuthState>()(
@@ -144,14 +141,9 @@ export const useAuth = create<AuthState>()(
     (set) => ({
       token: null,
       user: null,
-      sessionExpired: false,
-      setAuth: (token, user) => set({ token, user, sessionExpired: false }),
-      logout: () => set({ token: null, user: null, sessionExpired: false }),
-      expireSession: () => set({ token: null, user: null, sessionExpired: true }),
+      setAuth: (token, user) => set({ token, user }),
+      logout: () => set({ token: null, user: null }),
     }),
-    {
-      name: 'maktaba-auth',
-      partialize: (s) => ({ token: s.token, user: s.user }),
-    },
+    { name: 'maktaba-auth' },
   ),
 );
