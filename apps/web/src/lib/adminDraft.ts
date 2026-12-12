@@ -3,18 +3,20 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { EMPTY_BOOK_FORM, type AdminTab, type BookFormState } from '../components/admin/types';
 
 /** Drafts drop the picked files: `File` objects cannot be serialised. */
-export type DraftBookForm = Omit<BookFormState, 'coverFile' | 'pdfFile'>;
+export type DraftBookForm = Omit<BookFormState, 'coverFile' | 'backCoverFile' | 'pdfFile'>;
 
 export interface DraftFiles {
   cover: File | null;
+  backCover: File | null;
   pdf: File | null;
 }
 
-const NO_FILES: DraftFiles = { cover: null, pdf: null };
+const NO_FILES: DraftFiles = { cover: null, backCover: null, pdf: null };
 
 function stripFiles(form: BookFormState): DraftBookForm {
-  const { coverFile, pdfFile, ...fields } = form;
+  const { coverFile, backCoverFile, pdfFile, ...fields } = form;
   void coverFile;
+  void backCoverFile;
   void pdfFile;
   return fields;
 }
@@ -47,7 +49,11 @@ export const useAdminDraft = create<AdminDraftState>()(
           tab,
           editingId,
           form: stripFiles(form),
-          files: { cover: form.coverFile, pdf: form.pdfFile },
+          files: {
+            cover: form.coverFile,
+            backCover: form.backCoverFile,
+            pdf: form.pdfFile,
+          },
         }),
       clear: () =>
         set({ tab: 'overview', editingId: null, form: EMPTY_DRAFT_FORM, files: NO_FILES }),
@@ -63,5 +69,10 @@ export const useAdminDraft = create<AdminDraftState>()(
 
 /** Rebuild the live form from a persisted draft and the in-memory picked files. */
 export function formFromDraft(draft: Pick<AdminDraftState, 'form' | 'files'>): BookFormState {
-  return { ...draft.form, coverFile: draft.files.cover, pdfFile: draft.files.pdf };
+  return {
+    ...draft.form,
+    coverFile: draft.files.cover,
+    backCoverFile: draft.files.backCover,
+    pdfFile: draft.files.pdf,
+  };
 }

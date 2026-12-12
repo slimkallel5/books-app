@@ -4,6 +4,8 @@ import { requireAdmin, requireAuth } from '../../middleware/auth.js';
 import { validate, validatedQuery } from '../../middleware/validate.js';
 import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import {
+  backCoverUpload,
+  backCoverUrlFor,
   coverUpload,
   coverUrlFor,
   discardFile,
@@ -82,6 +84,7 @@ booksRouter.put(
       const book = await repo.updateBook(existing.id, req.body);
       if (!book) throw notFound('Book not found');
       if (existing.coverUrl !== book.coverUrl) await removeUpload(existing.coverUrl);
+      if (existing.backCoverUrl !== book.backCoverUrl) await removeUpload(existing.backCoverUrl);
       if (existing.pdfUrl !== book.pdfUrl) await removeUpload(existing.pdfUrl);
       res.json(book);
     } catch (err) {
@@ -97,7 +100,11 @@ booksRouter.delete('/:id', requireAuth, requireAdmin, async (req, res, next) => 
     if (!existing) throw notFound('Book not found');
     const ok = await repo.deleteBook(existing.id);
     if (!ok) throw notFound('Book not found');
-    await Promise.all([removeUpload(existing.coverUrl), removeUpload(existing.pdfUrl)]);
+    await Promise.all([
+      removeUpload(existing.coverUrl),
+      removeUpload(existing.backCoverUrl),
+      removeUpload(existing.pdfUrl),
+    ]);
     res.status(204).end();
   } catch (err) {
     next(err);
@@ -122,6 +129,32 @@ booksRouter.post(
       }
       const book = await repo.setBookAsset(id, 'cover', coverUrlFor(req.file.filename));
       await removeUpload(existing.coverUrl);
+      res.json(book);
+    } catch (err) {
+      await discardFile(req.file);
+      next(err);
+    }
+  },
+);
+
+/** Admin: upload or replace the optional back cover image. */
+booksRouter.post(
+  '/:id/back-cover',
+  requireAuth,
+  requireAdmin,
+  numericId,
+  backCoverUpload.single('backCover'),
+  async (req, res, next) => {
+    try {
+      if (!req.file) throw badRequest('Back cover image is required');
+      const id = Number(req.params.id);
+      const existing = await repo.getBookById(id);
+      if (!existing) throw notFound('Book not found');
+      if (!(await hasValidSignature(req.file.path, 'cover'))) {
+        throw badRequest('File content is not a supported image');
+      }
+      const book = await repo.setBookAsset(id, 'backCover', backCoverUrlFor(req.file.filename));
+      await removeUpload(existing.backCoverUrl);
       res.json(book);
     } catch (err) {
       await discardFile(req.file);
@@ -168,6 +201,25 @@ booksRouter.delete('/:id/cover', requireAuth, requireAdmin, numericId, async (re
     next(err);
   }
 });
+
+/** Admin: remove the optional back cover image. */
+booksRouter.delete(
+  '/:id/back-cover',
+  requireAuth,
+  requireAdmin,
+  numericId,
+  async (req, res, next) => {
+    try {
+      const existing = await repo.getBookById(Number(req.params.id));
+      if (!existing) throw notFound('Book not found');
+      const book = await repo.setBookAsset(existing.id, 'backCover', null);
+      await removeUpload(existing.backCoverUrl);
+      res.json(book);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 /** Admin: remove the PDF edition. */
 booksRouter.delete('/:id/pdf', requireAuth, requireAdmin, numericId, async (req, res, next) => {

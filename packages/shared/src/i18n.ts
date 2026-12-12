@@ -109,6 +109,8 @@ export interface Messages {
   newBook: string;
   editBook: string;
   customer: string;
+  customerDetails: string;
+  viewCustomer: string;
   date: string;
   scrollTop: string;
   menu: string;
@@ -120,9 +122,11 @@ export interface Messages {
   shipped: string;
   cancelled: string;
   coverImage: string;
+  backCoverImage: string;
   bookPdf: string;
   arabicBook: string;
   chooseImage: string;
+  chooseBackCover: string;
   choosePdf: string;
   viewPdf: string;
   uploadHint: string;
@@ -239,6 +243,8 @@ const en: Messages = {
   newBook: 'New book',
   editBook: 'Edit book',
   customer: 'Customer',
+  customerDetails: 'Customer details',
+  viewCustomer: 'View customer details',
   date: 'Date',
   scrollTop: 'Back to top',
   menu: 'Menu',
@@ -250,9 +256,11 @@ const en: Messages = {
   shipped: 'Shipped',
   cancelled: 'Cancelled',
   coverImage: 'Cover image',
+  backCoverImage: 'Back cover image',
   bookPdf: 'Book PDF (A3 pages)',
   arabicBook: 'Arabic book (right-to-left)',
   chooseImage: 'Choose image',
+  chooseBackCover: 'Choose back cover',
   choosePdf: 'Choose PDF',
   viewPdf: 'View PDF',
   uploadHint: 'Files are uploaded when you save.',
@@ -369,6 +377,8 @@ const fr: Messages = {
   newBook: 'Nouveau livre',
   editBook: 'Modifier le livre',
   customer: 'Client',
+  customerDetails: 'Détails du client',
+  viewCustomer: 'Voir les détails du client',
   date: 'Date',
   scrollTop: 'Haut de page',
   menu: 'Menu',
@@ -380,9 +390,11 @@ const fr: Messages = {
   shipped: 'Expédiée',
   cancelled: 'Annulée',
   coverImage: 'Image de couverture',
+  backCoverImage: 'Image de 4e de couverture',
   bookPdf: 'Livre PDF (pages A3)',
   arabicBook: 'Livre arabe (de droite à gauche)',
   chooseImage: 'Choisir une image',
+  chooseBackCover: 'Choisir la 4e de couverture',
   choosePdf: 'Choisir un PDF',
   viewPdf: 'Voir le PDF',
   uploadHint: 'Les fichiers sont envoyés à l’enregistrement.',
@@ -499,6 +511,8 @@ const ar: Messages = {
   newBook: 'كتاب جديد',
   editBook: 'تعديل الكتاب',
   customer: 'العميل',
+  customerDetails: 'بيانات العميل',
+  viewCustomer: 'عرض بيانات العميل',
   date: 'التاريخ',
   scrollTop: 'إلى الأعلى',
   menu: 'القائمة',
@@ -510,9 +524,11 @@ const ar: Messages = {
   shipped: 'تم الشحن',
   cancelled: 'ملغى',
   coverImage: 'صورة الغلاف',
+  backCoverImage: 'صورة الغلاف الخلفي',
   bookPdf: 'كتاب PDF (صفحات A3)',
   arabicBook: 'كتاب عربي (من اليمين إلى اليسار)',
   chooseImage: 'اختيار صورة',
+  chooseBackCover: 'اختيار الغلاف الخلفي',
   choosePdf: 'اختيار ملف PDF',
   viewPdf: 'عرض PDF',
   uploadHint: 'يتم رفع الملفات عند الحفظ.',

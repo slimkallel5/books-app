@@ -22,6 +22,7 @@ export const bookSchema = z.object({
   spineW: z.number().int().min(8).max(120),
   spineH: z.number().int().min(40).max(320),
   coverUrl: z.string().nullable(),
+  backCoverUrl: z.string().nullable(),
   pdfUrl: z.string().nullable(),
   description: z.string(),
   isFeatured: z.boolean(),
@@ -141,6 +142,7 @@ export const bookUpsertSchema = z.object({
   spineH: z.number().int().min(40).max(320),
   // Either an absolute URL or an API-relative path such as `/uploads/covers/x.webp`.
   coverUrl: z.string().trim().max(500).nullable().optional(),
+  backCoverUrl: z.string().trim().max(500).nullable().optional(),
   pdfUrl: z.string().trim().max(500).nullable().optional(),
   description: z.string().max(2000).default(''),
   isFeatured: z.boolean().default(false),

@@ -142,6 +142,15 @@ export const api = {
       body,
     });
   },
+  uploadBackCover: (token: string, id: number, file: File) => {
+    const body = new FormData();
+    body.append('backCover', file);
+    return request<Book>(`/books/${id}/back-cover`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body,
+    });
+  },
   uploadPdf: (token: string, id: number, file: File) => {
     const body = new FormData();
     body.append('pdf', file);
@@ -153,6 +162,11 @@ export const api = {
   },
   removeCover: (token: string, id: number) =>
     request<Book>(`/books/${id}/cover`, {
+      method: 'DELETE',
+      headers: { authorization: `Bearer ${token}` },
+    }),
+  removeBackCover: (token: string, id: number) =>
+    request<Book>(`/books/${id}/back-cover`, {
       method: 'DELETE',
       headers: { authorization: `Bearer ${token}` },
     }),

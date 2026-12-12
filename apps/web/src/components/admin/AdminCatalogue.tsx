@@ -81,10 +81,18 @@ export function AdminCatalogue({
     () => (form.coverFile ? URL.createObjectURL(form.coverFile) : null),
     [form.coverFile],
   );
+  const localBackCover = useMemo(
+    () => (form.backCoverFile ? URL.createObjectURL(form.backCoverFile) : null),
+    [form.backCoverFile],
+  );
   useEffect(() => () => {
     if (localCover) URL.revokeObjectURL(localCover);
   }, [localCover]);
+  useEffect(() => () => {
+    if (localBackCover) URL.revokeObjectURL(localBackCover);
+  }, [localBackCover]);
   const previewCover = localCover ?? form.coverUrl;
+  const previewBackCover = localBackCover ?? assetUrl(form.backCoverUrl);
   const pdfHref = assetUrl(form.pdfUrl);
 
   const errorFor = (field: string) => fieldErrors?.[field]?.join(' ');
@@ -462,6 +470,42 @@ export function AdminCatalogue({
                   <X size={13} aria-hidden="true" />
                   {t('removeFile')}
                 </button>
+              )}
+            </div>
+            <small className="asset-hint">{t('uploadHint')}</small>
+          </div>
+
+          <div className="field span-2">
+            <label htmlFor="book-back-cover-file">
+              <Image size={13} aria-hidden="true" />
+              {t('backCoverImage')}
+            </label>
+            <div className="asset-upload">
+              <label className="file-pick" htmlFor="book-back-cover-file">
+                <Upload size={15} aria-hidden="true" />
+                <span>{form.backCoverFile?.name ?? t('chooseBackCover')}</span>
+                <input
+                  key={form.backCoverFile ? 'back-cover-set' : 'back-cover-empty'}
+                  id="book-back-cover-file"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                  onChange={(e) =>
+                    onFormChange({ ...form, backCoverFile: e.target.files?.[0] ?? null })
+                  }
+                />
+              </label>
+              {form.backCoverFile && (
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => onFormChange({ ...form, backCoverFile: null })}
+                >
+                  <X size={13} aria-hidden="true" />
+                  {t('removeFile')}
+                </button>
+              )}
+              {previewBackCover && (
+                <img className="asset-thumb" src={previewBackCover} alt="" />
               )}
             </div>
             <small className="asset-hint">{t('uploadHint')}</small>

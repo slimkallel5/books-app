@@ -92,6 +92,7 @@ export function BookReader({ book, onClose }: Props) {
   const total = pageCount > 0 ? 1 + Math.ceil((pageCount - 1) / 2) : 1;
 
   const coverArt = assetUrl(book.coverUrl);
+  const backCoverArt = assetUrl(book.backCoverUrl);
   const pdfHref = assetUrl(book.pdfUrl);
 
   const pages = useMemo<PageFace[]>(() => {
@@ -260,8 +261,14 @@ export function BookReader({ book, onClose }: Props) {
     if (face.backCover) {
       return (
         <div className={classes.join(' ')} style={{ ['--c' as string]: book.color }} key={side}>
-          <h3>{face.title}</h3>
-          <span className="pg-cover-brand">Maktaba</span>
+          {backCoverArt ? (
+            <img className="pg-cover-art" src={backCoverArt} alt="" />
+          ) : (
+            <>
+              <h3>{face.title}</h3>
+              <span className="pg-cover-brand">Maktaba</span>
+            </>
+          )}
         </div>
       );
     }

@@ -15,6 +15,7 @@ const book: BookDetail = {
   spineW: 30,
   spineH: 130,
   coverUrl: null,
+  backCoverUrl: null,
   pdfUrl: null,
   description: '',
   isFeatured: false,

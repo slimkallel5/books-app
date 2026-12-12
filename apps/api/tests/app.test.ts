@@ -331,6 +331,27 @@ describe('book assets', () => {
     expect(res.body.error.code).toBe('BAD_REQUEST');
   });
 
+  it('uploads an optional back cover and serves it statically', async () => {
+    const token = await adminToken();
+    const res = await request(app)
+      .post('/api/v1/books/1/back-cover')
+      .set('Authorization', `Bearer ${token}`)
+      .attach('backCover', png, { filename: 'back.png', contentType: 'image/png' });
+    expect(res.status).toBe(200);
+    expect(res.body.backCoverUrl).toMatch(/^\/uploads\/covers\/back-/);
+    uploaded.push(res.body.backCoverUrl);
+
+    const asset = await request(app).get(res.body.backCoverUrl);
+    expect(asset.status).toBe(200);
+    expect(asset.headers['content-type']).toContain('image/png');
+
+    const removed = await request(app)
+      .delete('/api/v1/books/1/back-cover')
+      .set('Authorization', `Bearer ${token}`);
+    expect(removed.status).toBe(200);
+    expect(removed.body.backCoverUrl).toBeNull();
+  });
+
   it('uploads an A3 PDF and exposes its URL', async () => {
     const token = await adminToken();
     const res = await request(app)

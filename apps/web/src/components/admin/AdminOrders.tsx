@@ -1,10 +1,13 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import {
   ChevronDown,
+  MapPin,
+  Phone,
   ReceiptText,
   Search,
   ShoppingBag,
   SlidersHorizontal,
+  User,
   X,
 } from 'lucide-react';
 import {
@@ -34,6 +37,17 @@ const dateFormat = (value: string) => {
 export function AdminOrders({ orders, loading, query, onQuery, status, onStatus }: Props) {
   const { t } = useI18n();
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [customerId, setCustomerId] = useState<number | null>(null);
+  const customerOrder = orders.find((order) => order.id === customerId) ?? null;
+
+  useEffect(() => {
+    if (!customerOrder) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCustomerId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [customerOrder]);
 
   return (
     <div className="panel">
@@ -130,10 +144,22 @@ export function AdminOrders({ orders, loading, query, onQuery, status, onStatus 
                         </button>
                       </td>
                       <td>
-                        <b>{order.name}</b>
-                        <small className="muted" style={{ display: 'block' }}>
-                          {order.city}
-                        </small>
+                        <div className="customer-cell">
+                          <span>
+                            <b>{order.name}</b>
+                            <small className="muted" style={{ display: 'block' }}>
+                              {order.city}
+                            </small>
+                          </span>
+                          <button
+                            className="row-btn"
+                            onClick={() => setCustomerId(order.id)}
+                            aria-label={`${t('viewCustomer')}: ${order.name}`}
+                            title={t('viewCustomer')}
+                          >
+                            <User size={14} aria-hidden="true" />
+                          </button>
+                        </div>
                       </td>
                       <td>{order.items.reduce((sum, item) => sum + item.qty, 0)}</td>
                       <td>
@@ -189,6 +215,98 @@ export function AdminOrders({ orders, loading, query, onQuery, status, onStatus 
           </tbody>
         </table>
       </div>
+
+      {customerOrder && (
+        <div
+          className="ov on"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('customerDetails')}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCustomerId(null);
+          }}
+        >
+          <div className="fm modal customer-card">
+            <div className="checkout-head">
+              <h2>
+                <User size={20} aria-hidden="true" />
+                {t('customerDetails')}
+              </h2>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setCustomerId(null)}
+                aria-label={t('cl')}
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="customer-order-meta">
+              <b>{customerOrder.orderNo}</b>
+              <span className={`status-pill status-${customerOrder.status}`}>
+                {t(customerOrder.status)}
+              </span>
+            </div>
+
+            <dl className="customer-details">
+              <div>
+                <dt>
+                  <User size={13} aria-hidden="true" />
+                  {t('nm')}
+                </dt>
+                <dd>{customerOrder.name}</dd>
+              </div>
+              <div>
+                <dt>
+                  <Phone size={13} aria-hidden="true" />
+                  {t('ph')}
+                </dt>
+                <dd>
+                  <a href={`tel:${customerOrder.phone}`}>{customerOrder.phone}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <MapPin size={13} aria-hidden="true" />
+                  {t('ct')}
+                </dt>
+                <dd>{customerOrder.city}</dd>
+              </div>
+              <div>
+                <dt>
+                  <MapPin size={13} aria-hidden="true" />
+                  {t('ad')}
+                </dt>
+                <dd>{customerOrder.address}</dd>
+              </div>
+              <div>
+                <dt>
+                  <ReceiptText size={13} aria-hidden="true" />
+                  {t('date')}
+                </dt>
+                <dd>{dateFormat(customerOrder.createdAt)}</dd>
+              </div>
+            </dl>
+
+            <div className="order-summary">
+              <span className="summary-title">{t('orderSummary')}</span>
+              {customerOrder.items.map((item) => (
+                <div className="summary-row" key={item.bookId}>
+                  <span>
+                    {item.title} ×{item.qty}
+                  </span>
+                  <b>{formatMoney(item.lineTotalMillimes)}</b>
+                </div>
+              ))}
+              <div className="summary-row summary-total">
+                <span>{t('tot')}</span>
+                <b>{formatMoney(customerOrder.totalMillimes)}</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
