@@ -13,6 +13,7 @@ interface BookRow {
   spine_w: number;
   spine_h: number;
   cover_url: string | null;
+  back_cover_url: string | null;
   pdf_url: string | null;
   description: string;
   is_featured: boolean;
@@ -44,6 +45,7 @@ function toBook(row: BookRow): Book {
     spineW: row.spine_w,
     spineH: row.spine_h,
     coverUrl: row.cover_url,
+    backCoverUrl: row.back_cover_url,
     pdfUrl: row.pdf_url,
     description: row.description,
     isFeatured: row.is_featured,
@@ -66,7 +68,8 @@ function toPage(row: PageRow): BookPage {
 }
 
 const COLUMNS = `id, slug, title, level, color, price_millimes, discount_pct, spine_w,
-  spine_h, cover_url, pdf_url, description, is_featured, is_arabic, stock, created_at, updated_at`;
+  spine_h, cover_url, back_cover_url, pdf_url, description, is_featured, is_arabic, stock,
+  created_at, updated_at`;
 
 export interface ListResult {
   items: Book[];
@@ -156,8 +159,8 @@ export async function createBook(input: Record<string, unknown>): Promise<Book> 
   const rows = await query<BookRow>(
     `INSERT INTO books
        (slug, title, level, color, price_millimes, discount_pct, spine_w, spine_h,
-        cover_url, pdf_url, description, is_featured, is_arabic, stock)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+        cover_url, back_cover_url, pdf_url, description, is_featured, is_arabic, stock)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
      RETURNING ${COLUMNS}`,
     [
       input.slug,
@@ -169,6 +172,7 @@ export async function createBook(input: Record<string, unknown>): Promise<Book> 
       input.spineW,
       input.spineH,
       input.coverUrl ?? null,
+      input.backCoverUrl ?? null,
       input.pdfUrl ?? null,
       input.description,
       input.isFeatured,
@@ -184,8 +188,8 @@ export async function updateBook(id: number, input: Record<string, unknown>): Pr
     `UPDATE books SET
        slug = $2, title = $3, level = $4, color = $5, price_millimes = $6,
        discount_pct = $7, spine_w = $8, spine_h = $9, cover_url = $10,
-       pdf_url = $11, description = $12, is_featured = $13, is_arabic = $14,
-       stock = $15, updated_at = now()
+       back_cover_url = $11, pdf_url = $12, description = $13, is_featured = $14,
+       is_arabic = $15, stock = $16, updated_at = now()
      WHERE id = $1
      RETURNING ${COLUMNS}`,
     [
@@ -199,6 +203,7 @@ export async function updateBook(id: number, input: Record<string, unknown>): Pr
       input.spineW,
       input.spineH,
       input.coverUrl ?? null,
+      input.backCoverUrl ?? null,
       input.pdfUrl ?? null,
       input.description,
       input.isFeatured,
@@ -214,7 +219,11 @@ export async function deleteBook(id: number): Promise<boolean> {
   return (res.rowCount ?? 0) > 0;
 }
 
-const ASSET_COLUMNS = { cover: 'cover_url', pdf: 'pdf_url' } as const;
+const ASSET_COLUMNS = {
+  cover: 'cover_url',
+  backCover: 'back_cover_url',
+  pdf: 'pdf_url',
+} as const;
 
 export async function setBookAsset(
   id: number,

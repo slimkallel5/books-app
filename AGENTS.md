@@ -80,14 +80,21 @@ components and animations of the source template `Maktaba – The Digital Librar
   only the level because a spine is a level filter, not a book.
 
 ## Book assets (covers + PDF editions)
-- `books.cover_url` and `books.pdf_url` (migration `002_book_assets.sql`) hold
-  `/uploads/...` paths. Uploaded files live under `apps/api/uploads/{covers,pdfs}`
-  (gitignored) and are served statically at `/uploads`; override with `UPLOAD_DIR`.
-- Admin-only multipart endpoints: `POST /api/v1/books/:id/cover` (field `cover`,
-  JPEG/PNG/WebP/GIF/AVIF, ≤8 MB) and `POST /api/v1/books/:id/pdf` (field `pdf`,
-  `application/pdf`, ≤50 MB). `DELETE` on the same paths clears the column and
-  removes the file. File bytes are checked against the declared type.
+- `books.cover_url`, `books.back_cover_url` (migration `004_book_back_cover.sql`)
+  and `books.pdf_url` (migration `002_book_assets.sql`) hold `/uploads/...` paths.
+  Uploaded files live under `apps/api/uploads/{covers,pdfs}` (gitignored) and are
+  served statically at `/uploads`; override with `UPLOAD_DIR`.
+- Admin-only multipart endpoints: `POST /api/v1/books/:id/cover` (field `cover`),
+  `POST /api/v1/books/:id/back-cover` (field `backCover`) and
+  `POST /api/v1/books/:id/pdf` (field `pdf`). Covers and back covers accept
+  JPEG/PNG/WebP/GIF/AVIF up to 8 MB; PDFs are `application/pdf` up to 50 MB.
+  `DELETE` on the same paths clears the column and removes the file. File bytes
+  are checked against the declared type.
 - The web admin saves the book first, then uploads the selected files. The web
   reader lazy-loads `pdfjs-dist` and its worker (`?url`) and renders pages into
-  A3-proportioned leaves (`--page-ratio: 1.4142`); text pages remain the fallback.
-  Mobile shows uploaded covers and opens the PDF through `expo-linking`.
+  A3-proportioned leaves (`--page-ratio: 1.4142`); text pages remain the fallback,
+  and an uploaded back cover becomes the final leaf. The catalogue's full-screen
+  `QuickView` shows both covers. Mobile shows uploaded covers and opens the PDF
+  through `expo-linking`.
+- Admin orders expose a customer-details dialog (`viewCustomer`) with contact
+  details and the order summary.

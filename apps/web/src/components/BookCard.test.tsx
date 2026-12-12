@@ -17,6 +17,7 @@ const book: Book = {
   spineW: 36,
   spineH: 168,
   coverUrl: null,
+  backCoverUrl: null,
   pdfUrl: null,
   description: 'A mathematics book.',
   isFeatured: true,
@@ -58,6 +59,14 @@ describe('BookCard', () => {
     render(<BookCard book={book} onOpen={onOpen} />);
     await user.click(screen.getByRole('button', { name: /open maths 6/i }));
     expect(onOpen).toHaveBeenCalledWith(book);
+  });
+
+  it('opens the quick view from the quick-view button', async () => {
+    const onQuickView = vi.fn();
+    const user = userEvent.setup();
+    render(<BookCard book={book} onQuickView={onQuickView} />);
+    await user.click(screen.getByRole('button', { name: /quick view/i }));
+    expect(onQuickView).toHaveBeenCalledWith(book);
   });
 
   it('renders an Arabic book right-to-left', () => {

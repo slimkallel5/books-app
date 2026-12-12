@@ -16,8 +16,10 @@ export interface BookFormState {
   isArabic: boolean;
   stock: number;
   coverUrl: string | null;
+  backCoverUrl: string | null;
   pdfUrl: string | null;
   coverFile: File | null;
+  backCoverFile: File | null;
   pdfFile: File | null;
 }
 
@@ -35,7 +37,9 @@ export const EMPTY_BOOK_FORM: BookFormState = {
   isArabic: false,
   stock: 100,
   coverUrl: null,
+  backCoverUrl: null,
   pdfUrl: null,
   coverFile: null,
+  backCoverFile: null,
   pdfFile: null,
 };

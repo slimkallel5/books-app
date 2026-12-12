@@ -41,6 +41,15 @@ const coverStorage = multer.diskStorage({
     cb(null, `${idFromRequest(req)}-${randomUUID()}${COVER_EXTENSIONS[file.mimetype] ?? '.bin'}`),
 });
 
+const backCoverStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, COVER_DIR),
+  filename: (req, file, cb) =>
+    cb(
+      null,
+      `back-${idFromRequest(req)}-${randomUUID()}${COVER_EXTENSIONS[file.mimetype] ?? '.bin'}`,
+    ),
+});
+
 const pdfStorage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, PDF_DIR),
   filename: (req, _file, cb) => cb(null, `${idFromRequest(req)}-${randomUUID()}.pdf`),
@@ -55,6 +64,15 @@ export const coverUpload = multer({
   },
 });
 
+export const backCoverUpload = multer({
+  storage: backCoverStorage,
+  limits: { fileSize: MAX_COVER_BYTES, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    if (COVER_EXTENSIONS[file.mimetype]) return cb(null, true);
+    cb(badRequest('Back cover must be a JPEG, PNG, WebP, GIF or AVIF image'));
+  },
+});
+
 export const pdfUpload = multer({
   storage: pdfStorage,
   limits: { fileSize: MAX_PDF_BYTES, files: 1 },
@@ -65,6 +83,7 @@ export const pdfUpload = multer({
 });
 
 export const coverUrlFor = (filename: string) => `${UPLOAD_URL_PREFIX}/covers/${filename}`;
+export const backCoverUrlFor = (filename: string) => `${UPLOAD_URL_PREFIX}/covers/${filename}`;
 export const pdfUrlFor = (filename: string) => `${UPLOAD_URL_PREFIX}/pdfs/${filename}`;
 
 /** Read the leading bytes so a renamed file cannot smuggle in another type. */

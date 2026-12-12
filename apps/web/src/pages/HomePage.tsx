@@ -16,6 +16,7 @@ import { LEVELS, SORTS, type Book, type Level, type Sort } from '@maktaba/shared
 import { useI18n } from '../lib/i18n';
 import { useBooks, useFeatured } from '../lib/hooks';
 import { BookCard } from '../components/BookCard';
+import { QuickView } from '../components/QuickView';
 import { ShelfRoom } from '../components/ShelfRoom';
 import { BookReader } from '../components/BookReader';
 import { api } from '../lib/api';
@@ -32,6 +33,7 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
   const [levelFilter, setLevelFilter] = useState<Level | 'all'>('all');
   const [sort, setSort] = useState<Sort>('featured');
   const [readerId, setReaderId] = useState<number | null>(null);
+  const [quickViewBook, setQuickViewBook] = useState<Book | null>(null);
   const [pendingShelfSelection, setPendingShelfSelection] = useState(false);
   const [animateCatalogue, setAnimateCatalogue] = useState(false);
   const [showTop, setShowTop] = useState(false);
@@ -251,6 +253,7 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
                     book={book}
                     cartButtonRef={cartButtonRef}
                     onOpen={(b) => setReaderId(b.id)}
+                    onQuickView={setQuickViewBook}
                     enterDelay={animateCatalogue ? Math.min(i * 45, 500) : undefined}
                   />
                 ))
@@ -303,6 +306,7 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
               cartButtonRef={cartButtonRef}
               showOldPrice
               onOpen={(b) => setReaderId(b.id)}
+              onQuickView={setQuickViewBook}
               tag={
                 book.discountPct > 0
                   ? { label: `${t('off')} −${book.discountPct}%` }
@@ -312,6 +316,20 @@ export function HomePage({ cartButtonRef }: { cartButtonRef: React.RefObject<HTM
           ))}
         </motion.div>
       </section>
+
+      <AnimatePresence>
+        {quickViewBook && (
+          <QuickView
+            key={quickViewBook.id}
+            book={quickViewBook}
+            onClose={() => setQuickViewBook(null)}
+            onRead={(b) => {
+              setQuickViewBook(null);
+              setReaderId(b.id);
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {readerBook && <BookReader key={readerBook.id} book={readerBook} onClose={() => setReaderId(null)} />}

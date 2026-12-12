@@ -137,8 +137,10 @@ export function AdminPage() {
       isArabic: book.isArabic,
       stock: book.stock,
       coverUrl: book.coverUrl,
+      backCoverUrl: book.backCoverUrl,
       pdfUrl: book.pdfUrl,
       coverFile: null,
+      backCoverFile: null,
       pdfFile: null,
     });
     setError(null);
@@ -178,6 +180,7 @@ export function AdminPage() {
       isArabic: form.isArabic,
       stock: Number(form.stock),
       coverUrl: form.coverUrl,
+      backCoverUrl: form.backCoverUrl,
       pdfUrl: form.pdfUrl,
     };
     let saved: Book | null = null;
@@ -186,6 +189,9 @@ export function AdminPage() {
         ? await api.updateBook(token, editingId, payload)
         : await api.createBook(token, payload);
       if (form.coverFile) saved = await api.uploadCover(token, saved.id, form.coverFile);
+      if (form.backCoverFile) {
+        saved = await api.uploadBackCover(token, saved.id, form.backCoverFile);
+      }
       if (form.pdfFile) saved = await api.uploadPdf(token, saved.id, form.pdfFile);
       pushToast(editingId ? t('updated') : t('created'), 'success');
       cancelEdit();
@@ -197,6 +203,7 @@ export function AdminPage() {
         setForm((current) => ({
           ...current,
           coverUrl: saved!.coverUrl,
+          backCoverUrl: saved!.backCoverUrl,
           pdfUrl: saved!.pdfUrl,
         }));
       }
