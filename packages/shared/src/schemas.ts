@@ -25,6 +25,8 @@ export const bookSchema = z.object({
   pdfUrl: z.string().nullable(),
   description: z.string(),
   isFeatured: z.boolean(),
+  /** Arabic-language book; its card and reader render right-to-left. */
+  isArabic: z.boolean(),
   stock: z.number().int().min(0),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -142,6 +144,7 @@ export const bookUpsertSchema = z.object({
   pdfUrl: z.string().trim().max(500).nullable().optional(),
   description: z.string().max(2000).default(''),
   isFeatured: z.boolean().default(false),
+  isArabic: z.boolean().default(false),
   stock: z.number().int().min(0).default(100),
 });
 export type BookUpsertInput = z.infer<typeof bookUpsertSchema>;

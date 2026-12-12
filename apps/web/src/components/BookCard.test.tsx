@@ -20,6 +20,7 @@ const book: Book = {
   pdfUrl: null,
   description: 'A mathematics book.',
   isFeatured: true,
+  isArabic: false,
   stock: 10,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -57,5 +58,10 @@ describe('BookCard', () => {
     render(<BookCard book={book} onOpen={onOpen} />);
     await user.click(screen.getByRole('button', { name: /open maths 6/i }));
     expect(onOpen).toHaveBeenCalledWith(book);
+  });
+
+  it('renders an Arabic book right-to-left', () => {
+    const { container } = render(<BookCard book={{ ...book, isArabic: true }} />);
+    expect(container.querySelector('article')).toHaveAttribute('dir', 'rtl');
   });
 });

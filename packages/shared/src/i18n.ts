@@ -121,6 +121,7 @@ export interface Messages {
   cancelled: string;
   coverImage: string;
   bookPdf: string;
+  arabicBook: string;
   chooseImage: string;
   choosePdf: string;
   viewPdf: string;
@@ -250,6 +251,7 @@ const en: Messages = {
   cancelled: 'Cancelled',
   coverImage: 'Cover image',
   bookPdf: 'Book PDF (A3 pages)',
+  arabicBook: 'Arabic book (right-to-left)',
   chooseImage: 'Choose image',
   choosePdf: 'Choose PDF',
   viewPdf: 'View PDF',
@@ -379,6 +381,7 @@ const fr: Messages = {
   cancelled: 'Annulée',
   coverImage: 'Image de couverture',
   bookPdf: 'Livre PDF (pages A3)',
+  arabicBook: 'Livre arabe (de droite à gauche)',
   chooseImage: 'Choisir une image',
   choosePdf: 'Choisir un PDF',
   viewPdf: 'Voir le PDF',
@@ -508,6 +511,7 @@ const ar: Messages = {
   cancelled: 'ملغى',
   coverImage: 'صورة الغلاف',
   bookPdf: 'كتاب PDF (صفحات A3)',
+  arabicBook: 'كتاب عربي (من اليمين إلى اليسار)',
   chooseImage: 'اختيار صورة',
   choosePdf: 'اختيار ملف PDF',
   viewPdf: 'عرض PDF',

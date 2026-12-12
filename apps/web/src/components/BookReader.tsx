@@ -87,6 +87,7 @@ export function BookReader({ book, onClose }: Props) {
 
   const hasPdf = Boolean(book.pdfUrl);
   const pdfActive = hasPdf && pdfStatus !== 'error';
+  const rtl = book.isArabic;
   const pageCount = pdfActive ? (pdfDoc?.numPages ?? 0) : book.pages.length;
   const total = pageCount > 0 ? 1 + Math.ceil((pageCount - 1) / 2) : 1;
 
@@ -198,15 +199,17 @@ export function BookReader({ book, onClose }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
-      if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
+      const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
+      const prevKey = rtl ? 'ArrowRight' : 'ArrowLeft';
+      if (e.key === nextKey || e.key === 'PageDown') go(1);
+      if (e.key === prevKey || e.key === 'PageUp') go(-1);
       if (e.key === 'Home') setN(0);
       if (e.key === 'End') setN(total);
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, onClose, total]);
+  }, [go, onClose, total, rtl]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     dragStart.current = e.clientX;
@@ -217,7 +220,8 @@ export function BookReader({ book, onClose }: Props) {
     const delta = e.clientX - dragStart.current;
     dragStart.current = null;
     if (Math.abs(delta) > 40) {
-      go(delta < 0 ? 1 : -1);
+      const forward = rtl ? delta > 0 : delta < 0;
+      go(forward ? 1 : -1);
       didDrag.current = true;
       window.setTimeout(() => (didDrag.current = false), 50);
     }
@@ -227,7 +231,8 @@ export function BookReader({ book, onClose }: Props) {
     if (didDrag.current) return;
     const rect = bookRef.current?.getBoundingClientRect();
     if (!rect) return;
-    go(e.clientX > rect.left + rect.width / 2 ? 1 : -1);
+    const pastMiddle = e.clientX > rect.left + rect.width / 2;
+    go((rtl ? !pastMiddle : pastMiddle) ? 1 : -1);
   };
 
   const renderFace = (face: PageFace, side: 'front' | 'back') => {
@@ -294,7 +299,7 @@ export function BookReader({ book, onClose }: Props) {
 
   return (
     <motion.div
-      className="ov on"
+      className={`ov on${rtl ? ' book-rtl' : ''}`}
       id="vw"
       role="dialog"
       aria-modal="true"
@@ -326,9 +331,10 @@ export function BookReader({ book, onClose }: Props) {
           transition={{ duration: 0.45, ease: EASE_OUT }}
         >
           <div
-            className={`book a3${n > 0 && n < total ? ' open' : ''}${n === total ? ' end' : ''}`}
+            className={`book a3${rtl ? ' rtl' : ''}${n > 0 && n < total ? ' open' : ''}${n === total ? ' end' : ''}`}
             id="book"
             ref={bookRef}
+            dir={rtl ? 'rtl' : 'ltr'}
             onClick={handleBookClick}
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}

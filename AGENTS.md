@@ -27,6 +27,10 @@ components and animations of the source template `Maktaba – The Digital Librar
   `main.tsx`) and `RequireAdmin` rejects a token whose `exp` already passed; both land on
   `/admin/login` with no error banner, so auth failures must never be rendered as errors.
 - Order list items expose `name` and `totalMillimes` (not `customerName`/`totalDisplay`).
+- Books carry `isArabic` (DB `is_arabic`, default `false`). When true, the web/mobile card
+  renders `dir="rtl"` and the 3D reader adds `.book.rtl` to mirror the leaf geometry
+  (spine on the right) and reverse click/drag/arrow navigation; page text reads right-to-left.
+  The admin book form exposes it as an "Arabic book (right-to-left)" toggle.
 - Validation failures return `400` with `error.details` shaped `{ field: [messages] }`
   (`formatZodError`). The web `ApiError` keeps that payload in `details` and `describe()`
   flattens it into one line; the admin book form renders each message under its field.

@@ -19,9 +19,16 @@ export function BookCard({ book, onAdd, onOpen }: Props) {
   const theme = useTheme();
   const { t, level } = useI18n();
   const discounted = book.discountPct > 0;
+  const rtl = book.isArabic;
+  const align = rtl ? 'right' : 'left';
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.line }]}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.card, borderColor: theme.line, direction: rtl ? 'rtl' : 'ltr' },
+      ]}
+    >
       <Pressable
         onPress={() => onOpen?.(book)}
         style={[styles.mini, { backgroundColor: book.color }]}
@@ -45,8 +52,10 @@ export function BookCard({ book, onAdd, onOpen }: Props) {
         </View>
       ) : null}
 
-      <Text style={[styles.level, { color: theme.mut }]}>{level(book.level)}</Text>
-      <Text style={[styles.title, { color: theme.ink }]} numberOfLines={2}>
+      <Text style={[styles.level, { color: theme.mut, textAlign: align }]}>
+        {level(book.level)}
+      </Text>
+      <Text style={[styles.title, { color: theme.ink, textAlign: align }]} numberOfLines={2}>
         {book.title}
       </Text>
       <View style={styles.priceRow}>
