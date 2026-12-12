@@ -66,6 +66,7 @@ describe('GET /api/v1/books/:idOrSlug', () => {
     expect(res.body.slug).toBe('maths-1');
     expect(Array.isArray(res.body.pages)).toBe(true);
     expect(res.body.pages.length).toBeGreaterThan(0);
+    expect(typeof res.body.isArabic).toBe('boolean');
   });
 
   it('404s for an unknown book', async () => {

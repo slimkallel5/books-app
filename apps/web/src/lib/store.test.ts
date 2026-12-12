@@ -17,6 +17,7 @@ const book = (id: number, price: number) =>
     pdfUrl: null,
     description: '',
     isFeatured: false,
+    isArabic: false,
     stock: 10,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',

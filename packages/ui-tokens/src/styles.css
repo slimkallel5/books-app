@@ -967,6 +967,40 @@ section.cat {
 [dir='rtl'] .card:focus-within .book3d {
   transform: rotateX(2deg) rotateY(28deg) translateZ(16px);
 }
+/* Mirror the cover itself so the spine sits on the right for RTL books. */
+[dir='rtl'] .book3d-back {
+  border-radius: 8px 3px 3px 8px;
+}
+[dir='rtl'] .book3d-cover {
+  padding: 16px 22px 12px 12px;
+  border-radius: 9px 3px 3px 9px;
+  background: radial-gradient(120% 90% at 22% 0%, #ffffff3d, transparent 55%),
+    linear-gradient(
+      205deg,
+      color-mix(in srgb, var(--c) 70%, #000) 0%,
+      var(--c) 48%,
+      color-mix(in srgb, var(--c) 80%, #fff) 100%
+    );
+  box-shadow: inset -12px 0 18px -12px #000b, inset 2px 0 0 #fff2,
+    0 18px 26px -18px #0008;
+}
+[dir='rtl'] .book3d-cover::before {
+  left: auto;
+  right: 0;
+  background: linear-gradient(270deg, #0007, #fff3 55%, #0003);
+  box-shadow: inset 1px 0 0 #fff3;
+}
+[dir='rtl'] .book3d-cover::after {
+  inset: 8px 22px 8px 8px;
+  border-radius: 5px 2px 2px 5px;
+}
+[dir='rtl'] .book3d::before {
+  right: auto;
+  left: -9px;
+  transform: rotateY(-90deg);
+  transform-origin: right center;
+  border-radius: 2px 0 0 2px;
+}
 .quick-view {
   position: absolute;
   inset-block-end: 10px;
@@ -1418,6 +1452,50 @@ footer small {
 .pg.end {
   background: var(--c);
   filter: saturate(0.7) brightness(1.15);
+}
+
+/* Right-to-left books mirror the leaf geometry: spine on the right, pages turn
+   the other way and text reads from the right. */
+.book.rtl {
+  transform: rotateX(14deg) translateX(calc(var(--W) * 0.5));
+}
+.book.rtl.open {
+  transform: rotateX(8deg) translateX(0);
+}
+.book.rtl.end {
+  transform: rotateX(8deg) translateX(calc(var(--W) * -0.5));
+}
+.book.rtl .lf {
+  left: auto;
+  right: 50%;
+  transform-origin: right center;
+}
+.book.rtl .lf.fl {
+  transform: rotateY(180deg);
+}
+.book.rtl .pg:not(.art) {
+  border-radius: 6px 2px 2px 6px;
+  background: linear-gradient(270deg, #0002, transparent 10%),
+    repeating-linear-gradient(#0000 0 22px, #0000000a 23px), #fbf6e8;
+}
+.book.rtl .pg.b:not(.art) {
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(90deg, #0003, transparent 12%),
+    repeating-linear-gradient(#0000 0 22px, #0000000a 23px), #fbf6e8;
+}
+.book.rtl .pg.cover {
+  border-radius: 10px 2px 2px 10px;
+  background: linear-gradient(270deg, #0005 0 4%, #fff2 6%, transparent 10%), var(--c);
+}
+.book.rtl .pg.cover.bc {
+  border-radius: 2px 10px 10px 2px;
+  background: linear-gradient(90deg, #0005 0 4%, transparent 10%), var(--c);
+}
+.book.rtl .pg.art {
+  border-radius: 6px 2px 2px 6px;
+}
+.book.rtl .pg.art.b {
+  border-radius: 2px 6px 6px 2px;
 }
 
 .money {
@@ -3033,7 +3111,8 @@ html {
 }
 
 /* Mirror the reader's chevrons so "back" points the RTL way. */
-[dir='rtl'] .bar .icon-btn svg {
+[dir='rtl'] .bar .icon-btn svg,
+.book-rtl .bar .icon-btn svg {
   transform: scaleX(-1);
 }
 

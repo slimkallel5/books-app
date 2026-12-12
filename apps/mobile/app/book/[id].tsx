@@ -78,11 +78,30 @@ export default function BookDetailScreen() {
         ) : null}
       </View>
 
-      <View style={[styles.reader, { backgroundColor: theme.page, borderColor: theme.line }]}>
-        <Text style={[styles.pageTitle, { color: theme.pageInk }]}>
+      <View
+        style={[
+          styles.reader,
+          {
+            backgroundColor: theme.page,
+            borderColor: theme.line,
+            direction: book.isArabic ? 'rtl' : 'ltr',
+          },
+        ]}
+      >
+        <Text
+          style={[
+            styles.pageTitle,
+            { color: theme.pageInk, textAlign: book.isArabic ? 'right' : 'left' },
+          ]}
+        >
           {isCover ? book.title : isBack ? 'Maktaba' : page?.title}
         </Text>
-        <Text style={[styles.pageBody, { color: theme.pageInk }]}>
+        <Text
+          style={[
+            styles.pageBody,
+            { color: theme.pageInk, textAlign: book.isArabic ? 'right' : 'left' },
+          ]}
+        >
           {isCover ? t('open') : isBack ? t('thx') : page?.body}
         </Text>
 

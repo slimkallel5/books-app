@@ -55,6 +55,7 @@ export function BookCard({ book, tag, showOldPrice, onOpen, cartButtonRef, enter
   return (
     <motion.article
       className={`card${enterDelay !== undefined ? ' card-in' : ''}`}
+      dir={book.isArabic ? 'rtl' : undefined}
       style={enterDelay !== undefined ? { animationDelay: `${enterDelay}ms` } : undefined}
       whileHover={{ y: -8, rotateX: 2, rotateY: -2 }}
       transition={springSnappy}

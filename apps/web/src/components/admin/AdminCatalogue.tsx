@@ -305,7 +305,7 @@ export function AdminCatalogue({
           )}
         </div>
 
-        <div className="book-preview">
+        <div className="book-preview" dir={form.isArabic ? 'rtl' : 'ltr'}>
           <div className="preview-cover" aria-hidden="true">
             <BookCover
               title={form.title || '—'}
@@ -552,6 +552,17 @@ export function AdminCatalogue({
           />
           <span className="switch" aria-hidden="true" />
           {t('featured')}
+        </label>
+
+        <label className="check-row" htmlFor="book-arabic">
+          <input
+            id="book-arabic"
+            type="checkbox"
+            checked={form.isArabic}
+            onChange={(e) => onFormChange({ ...form, isArabic: e.target.checked })}
+          />
+          <span className="switch" aria-hidden="true" />
+          {t('arabicBook')}
         </label>
 
         {error && (

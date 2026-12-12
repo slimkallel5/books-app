@@ -16,6 +16,7 @@ interface BookRow {
   pdf_url: string | null;
   description: string;
   is_featured: boolean;
+  is_arabic: boolean;
   stock: number;
   created_at: Date;
   updated_at: Date;
@@ -46,6 +47,7 @@ function toBook(row: BookRow): Book {
     pdfUrl: row.pdf_url,
     description: row.description,
     isFeatured: row.is_featured,
+    isArabic: row.is_arabic,
     stock: row.stock,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
@@ -64,7 +66,7 @@ function toPage(row: PageRow): BookPage {
 }
 
 const COLUMNS = `id, slug, title, level, color, price_millimes, discount_pct, spine_w,
-  spine_h, cover_url, pdf_url, description, is_featured, stock, created_at, updated_at`;
+  spine_h, cover_url, pdf_url, description, is_featured, is_arabic, stock, created_at, updated_at`;
 
 export interface ListResult {
   items: Book[];
@@ -154,8 +156,8 @@ export async function createBook(input: Record<string, unknown>): Promise<Book> 
   const rows = await query<BookRow>(
     `INSERT INTO books
        (slug, title, level, color, price_millimes, discount_pct, spine_w, spine_h,
-        cover_url, pdf_url, description, is_featured, stock)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+        cover_url, pdf_url, description, is_featured, is_arabic, stock)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
      RETURNING ${COLUMNS}`,
     [
       input.slug,
@@ -170,6 +172,7 @@ export async function createBook(input: Record<string, unknown>): Promise<Book> 
       input.pdfUrl ?? null,
       input.description,
       input.isFeatured,
+      input.isArabic,
       input.stock,
     ],
   );
@@ -181,7 +184,8 @@ export async function updateBook(id: number, input: Record<string, unknown>): Pr
     `UPDATE books SET
        slug = $2, title = $3, level = $4, color = $5, price_millimes = $6,
        discount_pct = $7, spine_w = $8, spine_h = $9, cover_url = $10,
-       pdf_url = $11, description = $12, is_featured = $13, stock = $14, updated_at = now()
+       pdf_url = $11, description = $12, is_featured = $13, is_arabic = $14,
+       stock = $15, updated_at = now()
      WHERE id = $1
      RETURNING ${COLUMNS}`,
     [
@@ -198,6 +202,7 @@ export async function updateBook(id: number, input: Record<string, unknown>): Pr
       input.pdfUrl ?? null,
       input.description,
       input.isFeatured,
+      input.isArabic,
       input.stock,
     ],
   );

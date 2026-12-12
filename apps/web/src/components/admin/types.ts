@@ -11,6 +11,7 @@ export interface BookFormState {
   spineH: number;
   description: string;
   isFeatured: boolean;
+  isArabic: boolean;
   stock: number;
   coverUrl: string | null;
   pdfUrl: string | null;
@@ -29,6 +30,7 @@ export const EMPTY_BOOK_FORM: BookFormState = {
   spineH: 130,
   description: '',
   isFeatured: false,
+  isArabic: false,
   stock: 100,
   coverUrl: null,
   pdfUrl: null,
