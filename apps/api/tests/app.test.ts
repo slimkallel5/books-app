@@ -243,6 +243,47 @@ describe('auth', () => {
 });
 
 
+describe('admin books', () => {
+  const bookBody = {
+    slug: 'arabic-grade-4',
+    title: 'الوسام في قواعد اللغة سنة 4',
+    level: 'g1',
+    color: '#5875e9',
+    priceMillimes: 25000,
+    discountPct: 0,
+    spineW: 30,
+    spineH: 130,
+    description: 'test',
+    isFeatured: false,
+    isArabic: true,
+    stock: 100,
+  };
+
+  it('names the conflicting slug when a book is created twice', async () => {
+    const token = await adminToken();
+    const first = await request(app)
+      .post('/api/v1/books')
+      .set('Authorization', `Bearer ${token}`)
+      .send(bookBody);
+    expect(first.status).toBe(201);
+
+    try {
+      const second = await request(app)
+        .post('/api/v1/books')
+        .set('Authorization', `Bearer ${token}`)
+        .send(bookBody);
+      expect(second.status).toBe(409);
+      expect(second.body.error.code).toBe('CONFLICT');
+      expect(second.body.error.message).toContain(bookBody.slug);
+      expect(second.body.error.details.slug).toBeTruthy();
+    } finally {
+      await request(app)
+        .delete(`/api/v1/books/${first.body.id}`)
+        .set('Authorization', `Bearer ${token}`);
+    }
+  });
+});
+
 describe('book assets', () => {
   const png = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2n2kAAAAASUVORK5CYII=',

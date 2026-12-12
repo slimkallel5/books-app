@@ -1,5 +1,7 @@
 import type { Level } from '@maktaba/shared';
 
+export type AdminTab = 'overview' | 'catalogue' | 'orders';
+
 export interface BookFormState {
   slug: string;
   title: string;

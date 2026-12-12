@@ -17,4 +17,5 @@ export const unauthorized = (message = 'Authentication required', code = 'UNAUTH
   new AppError(401, code, message);
 export const forbidden = (message = 'Not allowed') => new AppError(403, 'FORBIDDEN', message);
 export const notFound = (message = 'Not found') => new AppError(404, 'NOT_FOUND', message);
-export const conflict = (message: string) => new AppError(409, 'CONFLICT', message);
+export const conflict = (message: string, details?: unknown) =>
+  new AppError(409, 'CONFLICT', message, details);

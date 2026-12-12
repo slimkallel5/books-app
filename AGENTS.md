@@ -26,6 +26,9 @@ components and animations of the source template `Maktaba – The Digital Librar
   client drops the stored session on any authenticated `401` (`setUnauthorizedHandler` in
   `main.tsx`) and `RequireAdmin` rejects a token whose `exp` already passed; both land on
   `/admin/login` with no error banner, so auth failures must never be rendered as errors.
+  The admin book draft (tab, form, editing row) is mirrored to `sessionStorage` by
+  `useAdminDraft`; a token-expiry redirect keeps it so signing in restores the form, while an
+  explicit logout clears it. Picked `File` objects are never persisted.
 - Order list items expose `name` and `totalMillimes` (not `customerName`/`totalDisplay`).
 - Books carry `isArabic` (DB `is_arabic`, default `false`). When true, the web/mobile card
   renders `dir="rtl"` and the 3D reader adds `.book.rtl` to mirror the leaf geometry
@@ -34,7 +37,9 @@ components and animations of the source template `Maktaba – The Digital Librar
 - Validation failures return `400` with `error.details` shaped `{ field: [messages] }`
   (`formatZodError`). The web `ApiError` keeps that payload in `details` and `describe()`
   flattens it into one line; the admin book form renders each message under its field.
-  Book slugs must match `SLUG_PATTERN` — the form derives/normalises them with `slugify`.
+  Book slugs must match `SLUG_PATTERN` — the form derives/normalises them with `slugify`,
+  which transliterates Arabic (and Arabic-Indic digits) so Arabic titles do not collapse to
+  their bare digits. A duplicate slug answers `409 CONFLICT` with `details.slug`.
 - Seed: categories `g1`–`g6`; book slugs `maths-1`…`maths-6`, `language-1`…`language-6`;
   coupons `MAKTABA15` (15%), `WELCOME10` (10%); `FEATURED_INDICES = [10,0,8,4]`.
 - Env loaded by `apps/api/src/config/env.ts` from the repo-root `.env` (path `../../../../.env`).
