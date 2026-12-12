@@ -2,7 +2,7 @@ import { Router, type RequestHandler } from 'express';
 import { bookListQuerySchema, bookUpsertSchema } from '@maktaba/shared';
 import { requireAdmin, requireAuth } from '../../middleware/auth.js';
 import { validate, validatedQuery } from '../../middleware/validate.js';
-import { badRequest, notFound } from '../../lib/errors.js';
+import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import {
   coverUpload,
   coverUrlFor,
@@ -20,6 +20,16 @@ const numericId: RequestHandler = (req, _res, next) => {
   if (/^\d+$/.test(req.params.id ?? '')) return next();
   next(badRequest('Invalid book id'));
 };
+
+/** `slug` is the only unique column on `books`; name it instead of the generic conflict. */
+function describeWriteError(slug: unknown, err: unknown): unknown {
+  if (typeof err === 'object' && err && (err as { code?: string }).code === '23505') {
+    return conflict(`A book with the slug "${String(slug)}" already exists`, {
+      slug: ['This slug is already taken'],
+    });
+  }
+  return err;
+}
 
 /** GET /books — search, filter by level, sort and paginate. */
 booksRouter.get('/', validate(bookListQuerySchema, 'query'), async (req, res, next) => {
@@ -55,7 +65,7 @@ booksRouter.post('/', requireAuth, requireAdmin, validate(bookUpsertSchema), asy
     const book = await repo.createBook(req.body);
     res.status(201).json(book);
   } catch (err) {
-    next(err);
+    next(describeWriteError(req.body.slug, err));
   }
 });
 
@@ -75,7 +85,7 @@ booksRouter.put(
       if (existing.pdfUrl !== book.pdfUrl) await removeUpload(existing.pdfUrl);
       res.json(book);
     } catch (err) {
-      next(err);
+      next(describeWriteError(req.body.slug, err));
     }
   },
 );

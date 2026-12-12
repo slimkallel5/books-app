@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -26,14 +26,17 @@ import { StatCard } from '../components/admin/StatCard';
 import { AdminCatalogue } from '../components/admin/AdminCatalogue';
 import { AdminOrders } from '../components/admin/AdminOrders';
 import { AdminOverview } from '../components/admin/AdminOverview';
-import { EMPTY_BOOK_FORM, type BookFormState } from '../components/admin/types';
-
-type Tab = 'overview' | 'catalogue' | 'orders';
+import {
+  EMPTY_BOOK_FORM,
+  type AdminTab,
+  type BookFormState,
+} from '../components/admin/types';
+import { formFromDraft, useAdminDraft } from '../lib/adminDraft';
 
 /** A 401 already dropped the session; the route guard sends the user to /admin/login. */
 const isAuthError = (err: unknown) => err instanceof ApiError && err.status === 401;
 
-const TABS: { id: Tab; labelKey: 'overview' | 'catalogue' | 'orders'; Icon: typeof LayoutDashboard }[] =
+const TABS: { id: AdminTab; labelKey: 'overview' | 'catalogue' | 'orders'; Icon: typeof LayoutDashboard }[] =
   [
     { id: 'overview', labelKey: 'overview', Icon: LayoutDashboard },
     { id: 'catalogue', labelKey: 'catalogue', Icon: LibraryBig },
@@ -49,9 +52,13 @@ export function AdminPage() {
   const pushToast = useToasts((s) => s.push);
   const queryClient = useQueryClient();
 
-  const [tab, setTab] = useState<Tab>('overview');
-  const [form, setForm] = useState<BookFormState>(EMPTY_BOOK_FORM);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [tab, setTab] = useState<AdminTab>(() => useAdminDraft.getState().tab);
+  const [form, setForm] = useState<BookFormState>(() =>
+    formFromDraft(useAdminDraft.getState()),
+  );
+  const [editingId, setEditingId] = useState<number | null>(
+    () => useAdminDraft.getState().editingId,
+  );
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ApiErrorDetails | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,6 +67,12 @@ export function AdminPage() {
   const [bookLevel, setBookLevel] = useState<Level | 'all'>('all');
   const [orderQuery, setOrderQuery] = useState('');
   const [orderStatus, setOrderStatus] = useState<OrderStatus | 'all'>('all');
+
+  // Mirror every edit into the draft so a token-expiry redirect to the login
+  // page can restore the form instead of discarding what the user typed.
+  useEffect(() => {
+    useAdminDraft.getState().save({ tab, editingId, form });
+  }, [tab, editingId, form]);
 
   const booksQuery = useQuery({
     queryKey: ['books', { limit: 60, sort: 'featured' }],
@@ -214,6 +227,11 @@ export function AdminPage() {
     }
   };
 
+  const signOut = () => {
+    useAdminDraft.getState().clear();
+    logout();
+  };
+
   const initials =
     user?.name
       .split(/\s+/)
@@ -244,7 +262,7 @@ export function AdminPage() {
           <Store size={16} aria-hidden="true" />
           <span>{t('backToStore')}</span>
         </Link>
-        <button className="admin-side-link" onClick={logout} title={t('logout')}>
+        <button className="admin-side-link" onClick={signOut} title={t('logout')}>
           <LogOut size={16} aria-hidden="true" />
           <span>{t('logout')}</span>
         </button>
@@ -266,7 +284,7 @@ export function AdminPage() {
               <b>{user?.name ?? t('admin')}</b>
               <small>{user?.email}</small>
             </span>
-            <button className="icon-btn" onClick={logout} aria-label={t('logout')} title={t('logout')}>
+            <button className="icon-btn" onClick={signOut} aria-label={t('logout')} title={t('logout')}>
               <LogOut size={16} aria-hidden="true" />
             </button>
           </div>
@@ -335,7 +353,7 @@ export function AdminPage() {
                 >
                   {t('retry')}
                 </button>
-                <button className="ghost" onClick={logout}>
+                <button className="ghost" onClick={signOut}>
                   {t('logout')}
                 </button>
               </div>
