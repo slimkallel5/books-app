@@ -132,6 +132,8 @@ export interface Messages {
   uploadHint: string;
   removeFile: string;
   a3Reader: string;
+  fullscreen: string;
+  exitFullscreen: string;
   firstPage: string;
   lastPage: string;
   pdfLoading: string;
@@ -266,6 +268,8 @@ const en: Messages = {
   uploadHint: 'Files are uploaded when you save.',
   removeFile: 'Remove',
   a3Reader: 'A3 page view',
+  fullscreen: 'Full screen',
+  exitFullscreen: 'Exit full screen',
   firstPage: 'First page',
   lastPage: 'Last page',
   pdfLoading: 'Preparing pages…',
@@ -400,6 +404,8 @@ const fr: Messages = {
   uploadHint: 'Les fichiers sont envoyés à l’enregistrement.',
   removeFile: 'Retirer',
   a3Reader: 'Lecture A3',
+  fullscreen: 'Plein écran',
+  exitFullscreen: 'Quitter le plein écran',
   firstPage: 'Première page',
   lastPage: 'Dernière page',
   pdfLoading: 'Préparation des pages…',
@@ -534,6 +540,8 @@ const ar: Messages = {
   uploadHint: 'يتم رفع الملفات عند الحفظ.',
   removeFile: 'إزالة',
   a3Reader: 'عرض A3',
+  fullscreen: 'ملء الشاشة',
+  exitFullscreen: 'الخروج من ملء الشاشة',
   firstPage: 'الصفحة الأولى',
   lastPage: 'الصفحة الأخيرة',
   pdfLoading: 'جارٍ تجهيز الصفحات…',
