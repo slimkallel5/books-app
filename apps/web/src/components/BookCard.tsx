@@ -15,8 +15,6 @@ interface Props {
   tag?: { label: string; gold?: boolean };
   showOldPrice?: boolean;
   onOpen?: (book: Book) => void;
-  /** Opens the full-screen quick view. Falls back to `onOpen` when omitted. */
-  onQuickView?: (book: Book) => void;
   cartButtonRef?: React.RefObject<HTMLButtonElement>;
   /** Stagger delay for cards revealed by a shelf-level selection. */
   enterDelay?: number;
@@ -28,15 +26,7 @@ const ADDED_FEEDBACK_MS = 1500;
  * A catalogue/featured card. Clicking the mini cover opens the reader; the
  * "add" button animates a small book flying to the cart button.
  */
-export function BookCard({
-  book,
-  tag,
-  showOldPrice,
-  onOpen,
-  onQuickView,
-  cartButtonRef,
-  enterDelay,
-}: Props) {
+export function BookCard({ book, tag, showOldPrice, onOpen, cartButtonRef, enterDelay }: Props) {
   const { t, level } = useI18n();
   const add = useCart((s) => s.add);
   const pushToast = useToasts((s) => s.push);
@@ -89,7 +79,7 @@ export function BookCard({
         <button
           className="quick-view"
           aria-label={`${t('quickView')}: ${book.title}`}
-          onClick={() => (onQuickView ? onQuickView(book) : onOpen?.(book))}
+          onClick={() => onOpen?.(book)}
         >
           <Eye size={14} aria-hidden="true" />
           {t('quickView')}

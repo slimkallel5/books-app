@@ -61,12 +61,12 @@ describe('BookCard', () => {
     expect(onOpen).toHaveBeenCalledWith(book);
   });
 
-  it('opens the quick view from the quick-view button', async () => {
-    const onQuickView = vi.fn();
+  it('opens the reader from the quick-view button', async () => {
+    const onOpen = vi.fn();
     const user = userEvent.setup();
-    render(<BookCard book={book} onQuickView={onQuickView} />);
+    render(<BookCard book={book} onOpen={onOpen} />);
     await user.click(screen.getByRole('button', { name: /quick view/i }));
-    expect(onQuickView).toHaveBeenCalledWith(book);
+    expect(onOpen).toHaveBeenCalledWith(book);
   });
 
   it('renders an Arabic book right-to-left', () => {
