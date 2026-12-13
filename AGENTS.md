@@ -93,8 +93,8 @@ components and animations of the source template `Maktaba – The Digital Librar
 - The web admin saves the book first, then uploads the selected files. The web
   reader lazy-loads `pdfjs-dist` and its worker (`?url`) and renders pages into
   A3-proportioned leaves (`--page-ratio: 1.4142`); text pages remain the fallback,
-  and an uploaded back cover becomes the final leaf. The catalogue's full-screen
-  `QuickView` shows both covers. Mobile shows uploaded covers and opens the PDF
+  and an uploaded back cover becomes the final leaf. The catalogue's quick-view
+  button opens this reader modal. Mobile shows uploaded covers and opens the PDF
   through `expo-linking`.
 - Admin orders expose a customer-details dialog (`viewCustomer`) with contact
   details and the order summary.
