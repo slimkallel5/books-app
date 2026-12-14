@@ -504,6 +504,16 @@ export function AdminCatalogue({
                   {t('removeFile')}
                 </button>
               )}
+              {!form.backCoverFile && form.backCoverUrl && (
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => onFormChange({ ...form, backCoverUrl: null })}
+                >
+                  <X size={13} aria-hidden="true" />
+                  {t('removeFile')}
+                </button>
+              )}
               {previewBackCover && (
                 <img className="asset-thumb" src={previewBackCover} alt="" />
               )}

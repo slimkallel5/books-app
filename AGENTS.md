@@ -96,8 +96,10 @@ components and animations of the source template `Maktaba – The Digital Librar
   and an uploaded back cover becomes the final leaf. The catalogue's quick-view
   button opens this reader modal. The reader fits the spread to the viewport
   and offers a browser-fullscreen toggle; page typography scales with `--W`
-  without a max cap. In fullscreen the open spread zooms to roughly fill the
-  screen width, the overlay scrolls vertically, and the toolbar stays sticky.
+  without a max cap. In fullscreen the whole book (closed cover, open spread
+  and back cover) zooms to roughly fill the screen width, the overlay scrolls
+  vertically, and the toolbar stays sticky. The zoomed cover's title block is
+  centred so it stays visible above the fold.
   Mobile shows uploaded covers and opens the PDF through `expo-linking`.
 - Admin orders expose a customer-details dialog (`viewCustomer`) with contact
   details and the order summary.

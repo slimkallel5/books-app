@@ -1357,8 +1357,15 @@ footer small {
   background: color-mix(in srgb, #1a120a 72%, transparent);
   backdrop-filter: blur(8px);
 }
-.ov.reader.is-fullscreen .bw.is-open {
+.ov.reader:fullscreen .bw,
+.ov.reader.is-fullscreen .bw {
   --W: min(48vw, calc((100dvh - 130px) / 1.4142 * 1.35));
+}
+/* The closed cover is taller than the viewport at this size, so keep its
+   title block centred instead of pinned below the fold. */
+.ov.reader:fullscreen .pg.cover,
+.ov.reader.is-fullscreen .pg.cover {
+  justify-content: center;
 }
 .ov.reader:fullscreen {
   background: color-mix(in srgb, #1a120a 94%, transparent);
