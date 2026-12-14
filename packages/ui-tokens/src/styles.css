@@ -1340,6 +1340,25 @@ footer small {
 .ov.reader {
   gap: clamp(10px, 2vh, 20px);
   padding: clamp(10px, 2vh, 20px);
+  justify-content: flex-start;
+  overflow: auto;
+}
+.ov.reader .bw {
+  flex: none;
+  margin-top: auto;
+}
+.ov.reader .bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-bottom: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #1a120a 72%, transparent);
+  backdrop-filter: blur(8px);
+}
+.ov.reader.is-fullscreen .bw.is-open {
+  --W: min(48vw, calc((100dvh - 130px) / 1.4142 * 1.35));
 }
 .ov.reader:fullscreen {
   background: color-mix(in srgb, #1a120a 94%, transparent);
@@ -1414,7 +1433,7 @@ footer small {
   backface-visibility: hidden;
   padding: 7% 8%;
   font-family: Fraunces, Cairo, serif;
-  font-size: clamp(15px, calc(var(--W) * 0.048), 30px);
+  font-size: max(15px, calc(var(--W) * 0.045));
   line-height: 1.55;
   color: #2b2118;
   background: linear-gradient(90deg, #0002, transparent 10%),
@@ -1430,12 +1449,12 @@ footer small {
 }
 .pg h3 {
   margin: 0 0 0.4em;
-  font-size: clamp(18px, calc(var(--W) * 0.058), 36px);
+  font-size: max(18px, calc(var(--W) * 0.055));
 }
 .pg .n {
   position: absolute;
   bottom: 10px;
-  font-size: clamp(12px, calc(var(--W) * 0.028), 18px);
+  font-size: max(12px, calc(var(--W) * 0.024));
   opacity: 0.5;
   inset-inline: 0;
   text-align: center;
@@ -1447,13 +1466,13 @@ footer small {
   flex-direction: column;
   justify-content: flex-end;
   font-weight: 800;
-  font-size: clamp(18px, calc(var(--W) * 0.08), 52px);
+  font-size: max(18px, calc(var(--W) * 0.075));
   padding: 10%;
   border-radius: 2px 10px 10px 2px;
 }
 .pg.cover small {
   font-family: Inter, sans-serif;
-  font-size: clamp(12px, calc(var(--W) * 0.03), 18px);
+  font-size: max(12px, calc(var(--W) * 0.028));
   font-weight: 400;
   opacity: 0.85;
 }
@@ -3323,7 +3342,7 @@ html {
 .pg-cover-brand {
   margin-top: 8px;
   font-family: Inter, sans-serif;
-  font-size: clamp(10px, calc(var(--W) * 0.02), 16px);
+  font-size: max(10px, calc(var(--W) * 0.018));
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.2em;
