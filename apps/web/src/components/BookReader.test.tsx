@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import type { BookDetail } from '@maktaba/shared';
 import { BookReader } from './BookReader';
 
@@ -42,5 +42,10 @@ describe('BookReader', () => {
       <BookReader book={{ ...book, isArabic: false }} onClose={() => {}} />,
     );
     expect(container.querySelector('#book')).not.toHaveClass('rtl');
+  });
+
+  it('offers a fullscreen control', () => {
+    render(<BookReader book={book} onClose={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Full screen' })).toBeInTheDocument();
   });
 });

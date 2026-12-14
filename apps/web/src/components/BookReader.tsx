@@ -6,6 +6,8 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Download,
+  Maximize2,
+  Minimize2,
   ShoppingBag,
   X,
 } from 'lucide-react';
@@ -79,9 +81,11 @@ export function BookReader({ book, onClose }: Props) {
   );
   const [pdfPages, setPdfPages] = useState<Record<number, string>>({});
   const [failedPages, setFailedPages] = useState<Record<number, true>>({});
+  const [fullscreen, setFullscreen] = useState(false);
   const dragStart = useRef<number | null>(null);
   const didDrag = useRef(false);
   const bookRef = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const pageUrls = useRef<Record<number, string>>({});
   const pendingPages = useRef<Set<number>>(new Set());
 
@@ -198,6 +202,33 @@ export function BookReader({ book, onClose }: Props) {
     [total],
   );
 
+  const toggleFullscreen = useCallback(async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await overlayRef.current?.requestFullscreen();
+      }
+    } catch {
+      // Fullscreen can be denied (embedded frames, missing user gesture); the
+      // reader still fills the viewport.
+    }
+  }, []);
+
+  const close = useCallback(() => {
+    if (document.fullscreenElement === overlayRef.current) {
+      void document.exitFullscreen().catch(() => {});
+    }
+    onClose();
+  }, [onClose]);
+
+  useEffect(() => {
+    const onChange = () => setFullscreen(document.fullscreenElement === overlayRef.current);
+    document.addEventListener('fullscreenchange', onChange);
+    onChange();
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const nextKey = rtl ? 'ArrowLeft' : 'ArrowRight';
@@ -206,11 +237,17 @@ export function BookReader({ book, onClose }: Props) {
       if (e.key === prevKey || e.key === 'PageUp') go(-1);
       if (e.key === 'Home') setN(0);
       if (e.key === 'End') setN(total);
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (document.fullscreenElement === overlayRef.current) {
+          void document.exitFullscreen().catch(() => {});
+          return;
+        }
+        close();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, onClose, total, rtl]);
+  }, [close, go, total, rtl]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     dragStart.current = e.clientX;
@@ -306,7 +343,8 @@ export function BookReader({ book, onClose }: Props) {
 
   return (
     <motion.div
-      className={`ov on${rtl ? ' book-rtl' : ''}`}
+      ref={overlayRef}
+      className={`ov on reader${rtl ? ' book-rtl' : ''}`}
       id="vw"
       role="dialog"
       aria-modal="true"
@@ -387,6 +425,18 @@ export function BookReader({ book, onClose }: Props) {
         <button className="icon-btn" onClick={() => setN(total)} aria-label={t('lastPage')}>
           <ChevronsRight size={18} aria-hidden="true" />
         </button>
+        <button
+          className="icon-btn"
+          onClick={toggleFullscreen}
+          title={fullscreen ? t('exitFullscreen') : t('fullscreen')}
+          aria-label={fullscreen ? t('exitFullscreen') : t('fullscreen')}
+        >
+          {fullscreen ? (
+            <Minimize2 size={16} aria-hidden="true" />
+          ) : (
+            <Maximize2 size={16} aria-hidden="true" />
+          )}
+        </button>
         {pdfHref && (
           <a
             className="icon-btn"
@@ -403,7 +453,7 @@ export function BookReader({ book, onClose }: Props) {
           <ShoppingBag size={15} aria-hidden="true" />
           {t('add')}
         </button>
-        <button className="ghost" onClick={onClose}>
+        <button className="ghost" onClick={close}>
           <X size={15} aria-hidden="true" />
           {t('cl')}
         </button>

@@ -1337,6 +1337,14 @@ footer small {
 .ov.on {
   display: flex;
 }
+.ov.reader {
+  gap: clamp(10px, 2vh, 20px);
+  padding: clamp(10px, 2vh, 20px);
+}
+.ov.reader:fullscreen {
+  background: color-mix(in srgb, #1a120a 94%, transparent);
+  backdrop-filter: blur(14px);
+}
 .modal {
   width: min(440px, 94vw);
   margin: auto;
@@ -1370,7 +1378,7 @@ footer small {
   perspective: 2200px;
   /* Each leaf is an A3 portrait page: 297 x 420 mm (1 : 1.4142). */
   --page-ratio: 1.4142;
-  --W: min(440px, 46vw, 50vh);
+  --W: min(48vw, calc((100dvh - 130px) / 1.4142));
   --H: calc(var(--W) * var(--page-ratio));
 }
 .book {
@@ -1405,27 +1413,29 @@ footer small {
   inset: 0;
   backface-visibility: hidden;
   padding: 7% 8%;
-  font: 15px/1.55 Fraunces, Cairo, serif;
+  font-family: Fraunces, Cairo, serif;
+  font-size: clamp(15px, calc(var(--W) * 0.048), 30px);
+  line-height: 1.55;
   color: #2b2118;
   background: linear-gradient(90deg, #0002, transparent 10%),
-    repeating-linear-gradient(#0000 0 22px, #0000000a 23px), #fbf6e8;
+    repeating-linear-gradient(#0000 0 1.5em, #0000000a calc(1.5em + 1px)), #fbf6e8;
   border-radius: 2px 6px 6px 2px;
   overflow: hidden;
 }
 .pg.b {
   transform: rotateY(180deg);
   background: linear-gradient(270deg, #0003, transparent 12%),
-    repeating-linear-gradient(#0000 0 22px, #0000000a 23px), #fbf6e8;
+    repeating-linear-gradient(#0000 0 1.5em, #0000000a calc(1.5em + 1px)), #fbf6e8;
   border-radius: 6px 2px 2px 6px;
 }
 .pg h3 {
-  margin: 0 0 8px;
-  font-size: 18px;
+  margin: 0 0 0.4em;
+  font-size: clamp(18px, calc(var(--W) * 0.058), 36px);
 }
 .pg .n {
   position: absolute;
   bottom: 10px;
-  font-size: 12px;
+  font-size: clamp(12px, calc(var(--W) * 0.028), 18px);
   opacity: 0.5;
   inset-inline: 0;
   text-align: center;
@@ -1437,12 +1447,14 @@ footer small {
   flex-direction: column;
   justify-content: flex-end;
   font-weight: 800;
-  font-size: clamp(18px, 2.4vw, 28px);
+  font-size: clamp(18px, calc(var(--W) * 0.08), 52px);
   padding: 10%;
   border-radius: 2px 10px 10px 2px;
 }
 .pg.cover small {
-  font: 400 13px Inter, sans-serif;
+  font-family: Inter, sans-serif;
+  font-size: clamp(12px, calc(var(--W) * 0.03), 18px);
+  font-weight: 400;
   opacity: 0.85;
 }
 .pg.cover.bc {
@@ -3136,7 +3148,7 @@ html {
     font-size: 14px;
   }
   .bw {
-    --W: min(180px, 42vw);
+    --W: min(44vw, calc((100dvh - 140px) / 1.4142));
   }
   .stats-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -3310,7 +3322,10 @@ html {
 }
 .pg-cover-brand {
   margin-top: 8px;
-  font: 600 10px/1 Inter, sans-serif;
+  font-family: Inter, sans-serif;
+  font-size: clamp(10px, calc(var(--W) * 0.02), 16px);
+  font-weight: 600;
+  line-height: 1;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   opacity: 0.72;
