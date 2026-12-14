@@ -94,8 +94,10 @@ components and animations of the source template `Maktaba – The Digital Librar
   reader lazy-loads `pdfjs-dist` and its worker (`?url`) and renders pages into
   A3-proportioned leaves (`--page-ratio: 1.4142`); text pages remain the fallback,
   and an uploaded back cover becomes the final leaf. The catalogue's quick-view
-  button opens this reader modal. The reader sizes the book to the viewport and
-  offers a browser-fullscreen toggle; page typography scales with `--W`. Mobile
-  shows uploaded covers and opens the PDF through `expo-linking`.
+  button opens this reader modal. The reader fits the spread to the viewport
+  and offers a browser-fullscreen toggle; page typography scales with `--W`
+  without a max cap. In fullscreen the open spread zooms to roughly fill the
+  screen width, the overlay scrolls vertically, and the toolbar stays sticky.
+  Mobile shows uploaded covers and opens the PDF through `expo-linking`.
 - Admin orders expose a customer-details dialog (`viewCustomer`) with contact
   details and the order summary.

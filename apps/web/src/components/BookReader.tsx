@@ -344,7 +344,7 @@ export function BookReader({ book, onClose }: Props) {
   return (
     <motion.div
       ref={overlayRef}
-      className={`ov on reader${rtl ? ' book-rtl' : ''}`}
+      className={`ov on reader${fullscreen ? ' is-fullscreen' : ''}${rtl ? ' book-rtl' : ''}`}
       id="vw"
       role="dialog"
       aria-modal="true"
@@ -369,7 +369,7 @@ export function BookReader({ book, onClose }: Props) {
 
       {(!hasPdf || pdfStatus === 'ready' || (pdfStatus === 'error' && book.pages.length > 0)) && (
         <motion.div
-          className="bw"
+          className={`bw${n > 0 && n < total ? ' is-open' : ''}`}
           initial={{ opacity: 0, y: 26, scale: 0.94 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 18, scale: 0.96 }}
