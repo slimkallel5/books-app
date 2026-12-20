@@ -78,4 +78,18 @@ describe('AdminCatalogue', () => {
 
     expect(screen.getByLabelText('Slug')).toHaveValue('maths-1');
   });
+
+  it('clears an existing back cover so the update can remove it', async () => {
+    const { container } = render(
+      <Harness
+        initial={{ ...EMPTY_BOOK_FORM, backCoverUrl: '/uploads/covers/back-1.png' }}
+      />,
+    );
+    expect(container.querySelector('.asset-thumb')).not.toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+    expect(container.querySelector('.asset-thumb')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+  });
 });
